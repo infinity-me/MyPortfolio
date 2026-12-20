@@ -1,0 +1,156 @@
+#game {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #08082066;
+  backdrop-filter: blur(4px);
+  z-index: 12;
+  color: #fff0de;
+}
+#console {
+  padding: 18px 24px;
+  background: #17182df5;
+  border: 1px solid #ffffff3d;
+  border-radius: 26px;
+  max-height: 96dvh;
+  overflow: auto;
+  max-width: 96vw;
+}
+#game .gameTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: static;
+  pointer-events: auto;
+  visibility: visible;
+}
+.gameTop b {
+  flex: auto;
+  font-size: 18px;
+}
+#game button,
+#game select {
+  padding: 7px 10px;
+  background: #292944;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 12px;
+  color: inherit;
+  border: 0;
+}
+#gameContent select {
+  margin-top: 10px;
+}
+.board {
+  margin: 13px auto;
+  width: min(79vw, 53vh, 454px);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  border-radius: 13px;
+  overflow: hidden;
+}
+#game .board button {
+  font-size: min(7vw, 4.56vh, 36px);
+  padding: 0;
+  aspect-ratio: 1;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  position: relative;
+}
+#game .board .light {
+  background: #ffcf99;
+}
+#game .board .dark {
+  background: #965d59;
+}
+#game .board .black {
+  color: #27213a;
+}
+#game .board .white {
+  color: white;
+  text-shadow: 0 1px 3px #221534;
+}
+#game .board .legal:after {
+  content: "";
+  border-radius: 50%;
+  width: 29%;
+  height: 29%;
+  background: #61efbc;
+  position: absolute;
+}
+#game .board .selected {
+  background: #51997d;
+}
+#gameStatus,
+.moveList {
+  font-size: 13px;
+  padding: 9px 0;
+  max-width: min(79vw, 440px);
+  color: #ffb881;
+}
+.moveList {
+  height: 41px;
+  overflow: auto;
+  font: 12px var(--mono);
+  color: #ddd;
+}
+#game .board button:hover {
+  filter: brightness(1.22);
+}
+#game .board button:active {
+  transform: scale(0.94);
+}
+#game:is(.tic, .memory) .board {
+  gap: 6px;
+}
+#game:is(.tic, .memory) .board button {
+  border-radius: 9px;
+  font-size: min(7vw, 5.1vh);
+  transition: transform 0.24s;
+}
+.board svg {
+  width: 51%;
+  display: none;
+}
+.board .flipped {
+  transform: rotateY(180deg);
+  color: #ffbe90 !important;
+}
+.board .flipped svg {
+  display: block;
+  transform: rotateY(180deg);
+}
+.board .flipped span {
+  display: none;
+}
+#game .board .match {
+  background: #17494b;
+  color: #abfff5 !important;
+}
+#game.paused #gameContent {
+  filter: blur(8px);
+}
+#game.dash {
+  background: transparent;
+  backdrop-filter: none;
+  touch-action: none;
+  place-items: start center;
+}
+#game.dash #console {
+  margin-top: 3vh;
+  padding: 10px 16px;
+}
+@media (max-width: 500px) {
+  #game #console {
+    padding: 13px 9px;
+  }
+  .gameTop b {
+    font-size: 13px;
+  }
+  #game button {
+    font-size: 11px;
+  }
+}
