@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-starting>
   <head>
     <meta charset="UTF-8" />
     <style>
@@ -36,7 +36,8 @@
     </script>
     <link rel="stylesheet" href="/switcher.css" />
     <link rel="stylesheet" href="./portfolio.css" />
-    <script type="module" src="./main.js"></script>
+    <link rel="stylesheet" href="/entrance.css" />
+    <script type="module" src="/entrance.js"></script>
   </head>
   <body>
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -500,6 +501,7 @@
     <dialog id="viewer" aria-labelledby="viewer-title">
       <button class="close" aria-label="Close details" autofocus></button>
       <div class="viewer-body"></div>
+      <nav class="project-nav" aria-label="Browse projects"></nav>
     </dialog>
   </body>
 </html>

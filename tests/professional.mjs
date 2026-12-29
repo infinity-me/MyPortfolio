@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { chromium } from "playwright-core";
 import { projects } from "../projects.js";
 import { certificates } from "../certificates.js";
+import { openStudio, chooseView } from "./support/visit.mjs";
 
 const browser = await chromium.launch({
   channel: "chrome",
@@ -41,7 +42,7 @@ try {
     permissions: ["clipboard-read", "clipboard-write"],
   });
   watch(desktop);
-  await desktop.goto(base, { waitUntil: "networkidle" });
+  await openStudio(desktop);
   await desktop.click(".mode-switch a");
   await desktop.waitForURL(url);
   await ready(desktop);
@@ -55,12 +56,13 @@ try {
   );
   assert.equal(await desktop.locator("#world").count(), 0);
   const sky = desktop.locator("#work canvas");
-  assert.ok(await sky.evaluate((c) => !!c.getContext("2d")));
+  assert.equal(await sky.count(), 1);
   assert.equal(await desktop.getAttribute("html", "data-theme"), "light");
   await snap(desktop, "professional");
   await desktop.click(".theme");
   await desktop.waitForSelector("html[data-theme=dark]:not(.switching-theme)");
   await desktop.reload();
+  await chooseView(desktop, "professional");
   await ready(desktop);
   assert.equal(await desktop.getAttribute("html", "data-theme"), "dark");
   await snap(desktop, "professionalDark");
@@ -83,6 +85,19 @@ try {
   assert.equal(await desktop.textContent("#viewer-title"), "Businnex");
   await desktop.click("#viewer .next");
   assert.equal(await desktop.textContent("#viewer-title"), "Qyro Arena");
+  const arrows = desktop.locator(".project-nav");
+  const box = await arrows.boundingBox();
+  await desktop
+    .locator(".viewer-body")
+    .evaluate((el) => (el.scrollTop = el.scrollHeight));
+  assert.deepEqual(await arrows.boundingBox(), box);
+  assert.ok(box.y + box.height <= desktop.viewportSize().height + 1);
+  await desktop.click("#viewer .previous");
+  assert.equal(await desktop.textContent("#viewer-title"), "Businnex");
+  await desktop.keyboard.press("ArrowLeft");
+  assert.equal(await desktop.textContent("#viewer-title"), "Safarnama");
+  await desktop.keyboard.press("ArrowRight");
+  assert.equal(await desktop.textContent("#viewer-title"), "Businnex");
   await close(desktop);
   await desktop.click(".hamburger");
   await desktop.click('#menu a[href="#work"]');
@@ -103,12 +118,17 @@ try {
   // With ambient motion disabled, each change must come from input.
   const sample = () =>
     sky.evaluate((c) => {
-      const ctx = c.getContext("2d");
+      // Read the presented image. The live drawing context belongs to a worker.
+      const probe = document.createElement("canvas");
+      probe.width = probe.height = 1;
+      const ctx = probe.getContext("2d", { willReadFrequently: true });
       const ratio = c.width / c.clientWidth;
       const y = 400 - c.getBoundingClientRect().top;
-      return [0, 80].map((dx) =>
-        Array.from(ctx.getImageData((50 + dx) * ratio, y * ratio, 1, 1).data),
-      );
+      return [0, 80].map((dx) => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.drawImage(c, (50 + dx) * ratio, y * ratio, 1, 1, 0, 0, 1, 1);
+        return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+      });
     });
   await desktop.mouse.move(10, 10);
   await desktop.waitForTimeout(160);
@@ -222,7 +242,7 @@ try {
     reducedMotion: "reduce",
   });
   watch(phone);
-  await phone.goto(base, { waitUntil: "networkidle" });
+  await openStudio(phone);
   await phone.tap(".mode-switch a");
   await phone.waitForURL(url);
   await ready(phone);

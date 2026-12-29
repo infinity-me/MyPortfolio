@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { openStudio } from "./support/visit.mjs";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
   channel: "chrome",
@@ -12,9 +13,7 @@ page.on("pageerror", (e) => {
   errors.push(e.message);
 });
 await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
-await page.goto(process.env.PORTFOLIO_URL || "http://localhost:5183", {
-  waitUntil: "networkidle",
-});
+await openStudio(page);
 try {
   await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
   // Stop just past the button edge. A missed contact would leave the story paused here.

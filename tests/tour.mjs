@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { openStudio } from "./support/visit.mjs";
 import { strict as assert } from "node:assert";
 import { projects } from "../projects.js";
 const browser = await chromium.launch({
@@ -27,9 +28,7 @@ page.on("pageerror", (e) => {
 page.on("console", (m) => {
   if (m.type() === "error") console.error(m.text().slice(0, 500));
 });
-await page.goto(process.env.PORTFOLIO_URL || "http://localhost:5183", {
-  waitUntil: "networkidle",
-});
+await openStudio(page);
 const snap = async (name) => {
   await page.screenshot({ path: "qa/" + name + ".jpg", quality: 87 });
 };

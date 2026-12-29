@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { openStudio } from "./support/visit.mjs";
 import assert from "node:assert/strict";
 const b = await chromium.launch({
   channel: "chrome",
@@ -33,9 +34,7 @@ const wait = async (n) =>
     n,
   );
 try {
-  await p.goto(process.env.PORTFOLIO_URL || "http://localhost:5183", {
-    waitUntil: "networkidle",
-  });
+  await openStudio(p);
   await snap("opening");
   await p.click("#contact");
   await snap("talk");

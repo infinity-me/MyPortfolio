@@ -189,6 +189,17 @@ body[data-mode] .edge-bubble {
   opacity: 0;
   background: transparent;
 }
+.edge-bubble.charging:not(.popping)::after {
+  opacity: 1;
+  inset: -6px;
+  border: 0;
+  background: conic-gradient(
+    #ff9e75,
+    #fff calc(var(--pull) * 1turn),
+    #ffffff36 0
+  );
+  mask: radial-gradient(closest-side, transparent 94%, black 96%);
+}
 .edge-bubble span {
   position: relative;
   color: #fff;

@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { openStudio } from "./support/visit.mjs";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
   channel: "chrome",
@@ -16,9 +17,7 @@ const shot = (name) =>
 const press = (label) =>
   p.locator("#tour").getByText(label, { exact: true }).click();
 try {
-  await p.goto(process.env.PORTFOLIO_URL || "http://localhost:5183", {
-    waitUntil: "networkidle",
-  });
+  await openStudio(p);
   await p.click("#explore");
   await p.waitForSelector("body[data-mode=play]");
   await p.keyboard.press("m");

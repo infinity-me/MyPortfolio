@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-starting>
   <head>
     <meta charset="UTF-8" />
     <style>
       @media (prefers-reduced-motion: no-preference) {
-        @view-transition { navigation: auto; }
+        @view-transition {
+          navigation: auto;
+        }
       }
     </style>
     <meta
@@ -26,6 +28,7 @@
     <meta property="og:image" content="/portrait.jpeg" />
     <link rel="icon" href="/am.svg" />
     <link rel="stylesheet" href="/switcher.css" />
+    <link rel="stylesheet" href="/entrance.css" />
   </head>
   <body data-mode="studio">
     <canvas id="world" aria-label="Interactive 3D portfolio"></canvas>
@@ -183,6 +186,6 @@
       </button>
     </section>
     <div id="flash"></div>
-    <script type="module" src="/src.js"></script>
+    <script type="module" src="/entrance.js"></script>
   </body>
 </html>

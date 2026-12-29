@@ -1435,9 +1435,80 @@ dialog.closing::backdrop {
   margin-left: auto;
   width: min(94%, 655px);
   height: 100dvh;
-  overflow-x: hidden;
-  animation: drawer 0.68s var(--ease) both;
+  overflow: hidden;
+  animation: drawer 0.55s var(--ease) both;
   transform-origin: right;
+}
+#viewer[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.viewer-body {
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.project-nav {
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(6px, 1vw, 15px);
+  padding: 12px clamp(14px, 3vw, 38px) max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 -5px 26px #00000009;
+}
+.project-nav:empty {
+  display: none;
+}
+.project-nav button {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  gap: clamp(7px, 1vw, 14px);
+  letter-spacing: -0.03em;
+  font-size: clamp(13px, 2vw, 17px);
+}
+.project-nav button > span {
+  display: grid;
+  place-items: center;
+  width: clamp(29px, 6vw, 42px);
+  aspect-ratio: 1;
+  flex: none;
+  font-size: 1.25em;
+  background: var(--well);
+  border-radius: 50%;
+  transition:
+    transform 0.38s var(--spring),
+    background 0.24s;
+}
+.project-nav :is(button:hover, button:focus-visible) > span {
+  background: var(--accent);
+  color: var(--paper);
+  transform: scale(1.1);
+}
+.project-nav small,
+.project-number {
+  display: block;
+  color: var(--soft);
+  font:
+    400 11px/1.55 Mono,
+    monospace;
+  text-transform: uppercase;
+}
+.project-nav .next {
+  justify-content: flex-end;
+  text-align: right;
+}
+@media (max-width: 480px) {
+  .project-number {
+    display: none;
+  }
+  .project-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 #viewer.closing {
   animation: withdraw 0.28s ease-in both;
@@ -1495,7 +1566,7 @@ dialog.closing::backdrop {
 .viewer-copy .line-link {
   font-size: 16px;
 }
-.next {
+.viewer-copy .next {
   border-top: 1px solid var(--line);
   gap: 10px;
   padding-top: 25px;
@@ -1504,11 +1575,11 @@ dialog.closing::backdrop {
   font-size: 15px;
   color: var(--soft);
 }
-.next b {
+.viewer-copy .next b {
   color: var(--ink);
   text-align: right;
 }
-.next:hover b {
+.viewer-copy .next:hover b {
   color: var(--accent);
 }
 .document {

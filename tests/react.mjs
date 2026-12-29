@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { openStudio } from "./support/visit.mjs";
 import assert from "node:assert/strict";
 const b = await chromium.launch({
   channel: "chrome",
@@ -13,9 +14,7 @@ p.on("pageerror", (e) => {
 const shot = async (name) =>
   p.screenshot({ path: "qa/" + name + ".jpg", quality: 92 });
 try {
-  await p.goto(process.env.PORTFOLIO_URL || "http://localhost:5183", {
-    waitUntil: "networkidle",
-  });
+  await openStudio(p);
   await p.mouse.click(804, 370);
   await p.waitForTimeout(200);
   assert.equal(await p.getAttribute("#sound", "aria-pressed"), "false");

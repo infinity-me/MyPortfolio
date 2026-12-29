@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { openStudio } from "./support/visit.mjs";
 import { medals } from "../records.js";
 import assert from "node:assert/strict";
 const b = await chromium.launch({
@@ -33,9 +34,7 @@ try {
       .filter((m) => !["timeline", "master"].includes(m.id))
       .map((m) => m.id),
   );
-  await p.goto(process.env.PORTFOLIO_URL || "http://localhost:5183", {
-    waitUntil: "networkidle",
-  });
+  await openStudio(p);
   await p.click("#explore");
   await key("m");
   await p.click("#hall");

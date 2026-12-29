@@ -76,8 +76,9 @@ export function connectPortal(atStudioHome) {
           lastMove = now;
           return;
         }
-        // A trackpad can coast after reaching the edge.
-        if (now - lastMove < 110 && Math.abs(e.deltaY) < 55 && !e.deltaMode) {
+        // Ignore the tail of the gesture that reached the boundary. Wait
+        // for a new gesture even if a trackpad is sending large deltas.
+        if (!pull && now - lastMove < 150) {
           lastMove = now;
           return;
         }
@@ -90,14 +91,12 @@ export function connectPortal(atStudioHome) {
       }
       if (leaving || delta <= 0) return;
       clearTimeout(timer);
-      show(
-        pull +
-          (delta *
-            (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? innerHeight : 1)) /
-            240,
-      );
+      const pixels =
+        delta * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? innerHeight : 1);
+      // A single fling or a large wheel setting cannot pop the bubble.
+      show(pull + Math.min(155, pixels) / 660);
       if (pull === 1) pop();
-      else timer = setTimeout(cancel, 950);
+      else timer = setTimeout(cancel, 1200);
     },
     { capture: true, passive: !studio },
   );
@@ -121,7 +120,7 @@ export function connectPortal(atStudioHome) {
       if (Math.hypot(dx, dy) < 6 && !pull) return;
       if (dy <= 0 || Math.abs(dx) > dy) return cancel();
       if (studio && e.cancelable) e.preventDefault();
-      show(dy / 94);
+      show(dy / Math.min(235, Math.max(135, innerHeight * 0.31)));
     },
     { passive: !studio },
   );

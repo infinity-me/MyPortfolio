@@ -247,15 +247,16 @@ for (const link of $$('#menu a[href^="#"]:not([aria-haspopup])'))
     target.scrollIntoView();
   };
 
-function show(content, kind) {
+function show(content, kind, navigation = "") {
   viewer.dataset.type = kind;
   panel.innerHTML = content;
+  viewer.querySelector(".project-nav").innerHTML = navigation;
   if (!viewer.open) viewer.showModal();
   else {
     viewer.querySelector(".close").focus({ preventScroll: true });
     slide(panel, "x");
   }
-  viewer.scrollTop = 0;
+  panel.scrollTop = 0;
 }
 const destination = (url, label) =>
   `<a class="line-link" href="${url}" ${external}>${label}${icon("arrow")}</a>`;
@@ -282,7 +283,9 @@ function project(id) {
         "</button>"
       : destination(url, "Visit project");
   const list = visible.includes(current) && visible.length > 1 ? visible : work;
-  const next = list[(list.indexOf(current) + 1) % list.length];
+  const index = list.indexOf(current);
+  const previous = list[(index + list.length - 1) % list.length];
+  const next = list[(index + 1) % list.length];
   show(
     `<img class="spread" src="${current.cover}" alt="">
     <div class="viewer-copy"><span class="tag">${kind}</span>
@@ -292,11 +295,31 @@ function project(id) {
       .split(" · ")
       .map((t) => `<li>${t}</li>`)
       .join("")}</ul>
-    <div class="destinations">${primary}${extra ? destination(extra[1], extra[0]) : ""}</div>
-    <button class="next" data-project="${next.id}">Next project <b>${next.name} →</b></button></div>`,
+    <div class="destinations">${primary}${extra ? destination(extra[1], extra[0]) : ""}</div></div>`,
     "project",
+    `<button class="previous" data-project="${previous.id}" aria-label="Previous project, ${previous.name}">
+      <span aria-hidden="true">←</span><b><small>Previous</small>${previous.name}</b>
+    </button>
+    <span class="project-number">${index + 1} / ${list.length}</span>
+    <button class="next" data-project="${next.id}" aria-label="Next project, ${next.name}">
+      <b><small>Next</small>${next.name}</b><span aria-hidden="true">→</span>
+    </button>`,
   );
 }
+viewer.addEventListener("keydown", (event) => {
+  if (
+    viewer.dataset.type !== "project" ||
+    event.altKey ||
+    event.metaKey ||
+    event.ctrlKey
+  )
+    return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  viewer
+    .querySelector(event.key === "ArrowLeft" ? ".previous" : ".next")
+    .click();
+});
 function certificate(id, fromSchool = false) {
   const c = certificates[id],
     next = (id + 1) % certificates.length;

@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { openStudio } from "./support/visit.mjs";
 import { Chess } from "chess.js";
 import assert from "node:assert/strict";
 const b = await chromium.launch({
@@ -21,9 +22,7 @@ await p.addInitScript(
 );
 const show = async (label) => p.getByText(label, { exact: true }).click();
 try {
-  await p.goto(process.env.PORTFOLIO_URL || "http://localhost:5183", {
-    waitUntil: "networkidle",
-  });
+  await openStudio(p);
   await p.click("#explore");
   await p.keyboard.press("m");
   await p.locator("#nearby select").selectOption({ label: "Sit Down" });

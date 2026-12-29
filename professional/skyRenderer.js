@@ -8,52 +8,65 @@ export function createSky(canvas, inWorker = false) {
   if (!ctx) return () => {};
   const cursor = { x: 0, y: 0, tx: 0, ty: 0, strength: 0, inside: false };
   const waves = [];
-  let width=0,height=0,frame=0,previous=0,phase=0;
-  let active=false, still=false, night=false, tint="#ff5b18", inks;
+  let width = 0,
+    height = 0,
+    frame = 0,
+    previous = 0,
+    phase = 0;
+  let active = false,
+    still = false,
+    night = false,
+    tint = "#ff5b18",
+    inks;
 
-  function wake(){
-    if(active && width && height && !frame) frame=requestAnimationFrame(draw);
+  function wake() {
+    if (active && width && height && !frame)
+      frame = requestAnimationFrame(draw);
   }
 
   function resize(size) {
-    width=size.width;
-    height=size.height;
+    width = size.width;
+    height = size.height;
     // Limit the size of each transparent frame, especially on high-DPI screens.
-    const pixels=inWorker?1250000:820000;
-    const scale=Math.min(size.ratio,1.5,Math.sqrt(pixels/(width*height)));
-    canvas.width=Math.round(width*scale);
-    canvas.height=Math.round(height*scale);
-    ctx.setTransform(scale,0,0,scale,0,0);
-    inks=null;
-    cursor.x=cursor.tx=width/2;
-    cursor.y=cursor.ty=height/2;
+    const pixels = inWorker ? 1250000 : 820000;
+    const scale = Math.min(
+      size.ratio,
+      1.5,
+      Math.sqrt(pixels / (width * height)),
+    );
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    inks = null;
+    cursor.x = cursor.tx = width / 2;
+    cursor.y = cursor.ty = height / 2;
   }
 
-  function update(data){
+  function update(data) {
     if (data.size) resize(data.size);
     if (data.state) {
-      if (night!==data.state.night) inks=null;
-      ({active,night,still}=data.state);
+      if (night !== data.state.night) inks = null;
+      ({ active, night, still } = data.state);
       if (!active) {
         cancelAnimationFrame(frame);
-        frame=0;
-        waves.length=0;
-        cursor.inside=false;
-        cursor.strength=0;
+        frame = 0;
+        waves.length = 0;
+        cursor.inside = false;
+        cursor.strength = 0;
         return;
       }
     }
-    if(data.point){
-      const {x,y,color}=data.point;
-      cursor.tx=x;
-      cursor.ty=y;
-      tint=color;
-      if(data.tap){
-        if (waves.length===3) waves.shift();
-        waves.push({x,y,color,start:performance.now()});
-      }else cursor.inside=true;
+    if (data.point) {
+      const { x, y, color } = data.point;
+      cursor.tx = x;
+      cursor.ty = y;
+      tint = color;
+      if (data.tap) {
+        if (waves.length === 3) waves.shift();
+        waves.push({ x, y, color, start: performance.now() });
+      } else cursor.inside = true;
     }
-    if (data.leave)cursor.inside=false;
+    if (data.leave) cursor.inside = false;
     wake();
   }
   function pearl(x, y, r, color, night) {
@@ -84,9 +97,12 @@ export function createSky(canvas, inWorker = false) {
     frame = 0;
     if (!active) return;
     // Slow ambient drift needs fewer frames than a pointer or a ripple.
-    const moving = waves.length || Math.abs(cursor.x-cursor.tx)+Math.abs(cursor.y-cursor.ty)>0.5 || Math.abs(cursor.strength-Number(cursor.inside))>0.01;
-    const interval = moving ? (inWorker?16:32) : (inWorker?32:48);
-    if (!still && now-previous<interval) return wake();
+    const moving =
+      waves.length ||
+      Math.abs(cursor.x - cursor.tx) + Math.abs(cursor.y - cursor.ty) > 0.5 ||
+      Math.abs(cursor.strength - Number(cursor.inside)) > 0.01;
+    const interval = moving ? (inWorker ? 16 : 32) : inWorker ? 32 : 48;
+    if (!still && now - previous < interval) return wake();
     const dt = Math.min(80, now - previous);
     previous = now;
     if (!still) phase += dt * 0.00043;
@@ -112,7 +128,12 @@ export function createSky(canvas, inWorker = false) {
       glow.addColorStop(1, tint + "00");
       ctx.globalAlpha = cursor.strength;
       ctx.fillStyle = glow;
-      ctx.fillRect(cursor.x-radius,cursor.y-radius,radius*2,radius*2);
+      ctx.fillRect(
+        cursor.x - radius,
+        cursor.y - radius,
+        radius * 2,
+        radius * 2,
+      );
     }
     ctx.globalAlpha = 1;
     for (let i = waves.length - 1; i >= 0; i--) {
@@ -145,18 +166,18 @@ export function createSky(canvas, inWorker = false) {
 
     // Two bundles twist through one another. Adjacent strands share the same
     // force field, so they bend around a pointer without stretching the cards.
-    const steps = Math.min(76,Math.max(32,Math.ceil(width/22)));
+    const steps = Math.min(76, Math.max(32, Math.ceil(width / 22)));
     const strands = width < 650 ? 20 : 30;
     const palette = night ? dark : light;
-    inks ??= [palette, [...palette].reverse()].map(colors=>{
-      const ink=ctx.createLinearGradient(0,0,width,height*.3);
-      colors.forEach((color,i)=>ink.addColorStop(i/3,color));
+    inks ??= [palette, [...palette].reverse()].map((colors) => {
+      const ink = ctx.createLinearGradient(0, 0, width, height * 0.3);
+      colors.forEach((color, i) => ink.addColorStop(i / 3, color));
       return ink;
     });
     ctx.globalCompositeOperation = night ? "lighter" : "source-over";
     for (let band = 0; band < 2; band++) {
-      const ink=inks[band];
-      const seed=band*3.1 + t*.53;
+      const ink = inks[band];
+      const seed = band * 3.1 + t * 0.53;
       ctx.strokeStyle = ink;
       ctx.fillStyle = ink;
       for (let row = 0; row < strands; row++) {
@@ -185,21 +206,30 @@ export function createSky(canvas, inWorker = false) {
           }
           if (!still)
             for (const wave of waves) {
-              const d = (Math.sqrt((x-wave.x)**2+(y-wave.y)**2) - wave.radius) / 75;
+              const d =
+                (Math.sqrt((x - wave.x) ** 2 + (y - wave.y) ** 2) -
+                  wave.radius) /
+                75;
               if (Math.abs(d) < 1)
                 y += Math.cos((d * Math.PI) / 2) * 56 * (1 - wave.age);
             }
           // Midpoint splines keep the strands continuous with fewer samples.
-          if(j===0)ctx.moveTo(x,y);
-          else ctx.quadraticCurveTo(prevX,prevY,(prevX+x)/2,(prevY+y)/2);
-          prevX=x;
-          prevY=y;
+          if (j === 0) ctx.moveTo(x, y);
+          else
+            ctx.quadraticCurveTo(
+              prevX,
+              prevY,
+              (prevX + x) / 2,
+              (prevY + y) / 2,
+            );
+          prevX = x;
+          prevY = y;
           if (j === bead) {
             bx = x;
             by = y;
           }
         }
-        ctx.lineTo(prevX,prevY);
+        ctx.lineTo(prevX, prevY);
         ctx.lineWidth = row % 9 === 0 ? 1.6 : 0.85;
         ctx.globalAlpha =
           (night ? 0.48 : 0.54) * (0.46 + 0.54 * Math.cos(f * Math.PI) ** 2);

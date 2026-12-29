@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { openStudio } from "./support/visit.mjs";
 import assert from "node:assert/strict";
 import { projects } from "../projects.js";
 const b = await chromium.launch({
@@ -63,9 +64,7 @@ async function roundTrip() {
   console.log("Camera restored", label);
 }
 try {
-  await p.goto(process.env.PORTFOLIO_URL || "http://localhost:5183", {
-    waitUntil: "networkidle",
-  });
+  await openStudio(p);
   assert.ok(
     !loaded.some((src) => /\/(universe|cosmos|dimensions)[.-]/.test(src)),
   );

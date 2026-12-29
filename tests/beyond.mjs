@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { openStudio, chooseView } from "./support/visit.mjs";
 import assert from "node:assert/strict";
 const b = await chromium.launch({
   channel: "chrome",
@@ -45,9 +46,7 @@ const wait = (sel) => p.waitForSelector(sel, { timeout: 54000 });
 const profile = () =>
   p.evaluate(() => JSON.parse(localStorage.getItem("amanverse.explorer.v1")));
 try {
-  await p.goto(process.env.PORTFOLIO_URL || "http://localhost:5183", {
-    waitUntil: "networkidle",
-  });
+  await openStudio(p);
   await shot("amiDesk");
   await p.click("#quick");
   await p.click("#openCollection");
@@ -127,6 +126,7 @@ try {
   await p.click("#earth");
   await wait("body[data-mode=play]");
   await p.reload({ waitUntil: "networkidle" });
+  await chooseView(p, "studio");
   await p.click("#quick");
   await p.click("#openCollection");
   await p.locator("#filters button").last().click();
