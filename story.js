@@ -19,6 +19,7 @@ import { reach, ramp } from "./actions";
 import { perform } from "./performance";
 import { fx, audio } from "./sound";
 import { inspect, skill } from "./portfolio";
+import { connectPortal } from "./edgePortal";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const $ = (id) => document.getElementById(id);
 export function story(
@@ -177,6 +178,10 @@ export function story(
   };
   const movable = () =>
     enabled() && !auto && !committed && !document.querySelector("dialog[open]");
+  connectPortal(
+    () =>
+      movable() && !dragged && progress < 0.001 && target === 0 && scrollY <= 1,
+  );
   function setScroll(y) {
     if (!movable()) return;
     const max = document.documentElement.scrollHeight - innerHeight;
@@ -313,6 +318,7 @@ export function story(
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (!gesture) gesture = Math.abs(dy) > Math.abs(dx) ? "scroll" : "rotate";
     if (gesture === "scroll") {
+      if (dy > 0 && scrollY <= 0) return;
       setScroll(scrollY - dy * 1.65);
       audio(true);
       return;

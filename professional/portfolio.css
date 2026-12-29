@@ -26,7 +26,11 @@
   --spring: cubic-bezier(0.22, 1.52, 0.35, 1);
   color-scheme: light;
   scroll-behavior: smooth;
+  overscroll-behavior-y: none;
   scroll-padding-top: 32px;
+}
+:root:has(#end:target) {
+  scroll-behavior: auto;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -820,12 +824,51 @@ h2 em {
   }
 }
 .work {
-  background: var(--well);
+  position: relative;
+  isolation: isolate;
+  background: #fff4ec;
+}
+[data-theme="dark"] .work {
+  background: #100e20;
+}
+.work-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.work-sky canvas {
+  position: sticky;
+  display: block;
+  top: 0;
+  width: 100%;
+  height: min(100%, 100lvh);
+  background:
+    radial-gradient(ellipse at 7% 64%, #ff914b88, transparent 48%),
+    radial-gradient(ellipse at 89% 20%, #bea7ff96, transparent 46%),
+    radial-gradient(ellipse at 76% 90%, #fc7d7761, transparent 49%), #fff4ec;
+}
+[data-theme="dark"] .work-sky canvas {
+  background:
+    radial-gradient(ellipse at 6% 62%, #a43d2566, transparent 47%),
+    radial-gradient(ellipse at 87% 20%, #5131a788, transparent 55%),
+    radial-gradient(ellipse at 78% 96%, #941b4657, transparent 51%), #100e20;
+}
+.work h2 em {
+  color: #743c40;
+}
+[data-theme="dark"] .work h2 em {
+  color: #ffb394;
 }
 .work .tag {
   background: var(--layer);
 }
 .filters {
+  width: fit-content;
+  max-width: 100%;
+  background: var(--layer);
+  border-radius: 6px;
+  padding: 4px;
   gap: 4px;
   flex-wrap: wrap;
   margin-bottom: 32px;
@@ -884,6 +927,9 @@ h2 em {
   background: var(--layer);
   padding: clamp(10px, 1.1vw, 20px);
   border-radius: 6px;
+  box-shadow:
+    0 14px 44px -14px #3512253d,
+    0 1px 2px #381d3014;
 }
 .project .crop {
   aspect-ratio: 1.17;
@@ -978,14 +1024,53 @@ button:hover .crop img {
 #recognition {
   padding-top: 0;
 }
-.highlights {
-  font-size: clamp(18px, 1.65vw, 33px);
-  letter-spacing: -0.04em;
-  margin-bottom: 38px;
+.achievements {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-block: clamp(26px, 3vw, 54px);
+  border-top: 1px solid var(--line);
+  align-items: start;
 }
-.highlights span {
+.achievements > div {
+  padding-right: 1em;
+  font-size: clamp(14px, 1.1vw, 20px);
+  color: var(--soft);
+  text-wrap: balance;
+}
+.achievements strong {
+  display: block;
   color: var(--accent);
-  margin: 0 0.55em;
+  font-size: clamp(23px, 2.55vw, 52px);
+  font-weight: 620;
+  letter-spacing: -0.057em;
+  line-height: 1.14;
+  margin-bottom: 0.35em;
+}
+.achievements :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  transition:
+    color 0.25s,
+    transform 0.5s var(--spring);
+}
+.achievements :is(a, button):hover {
+  color: var(--accent);
+  transform: translateY(-3px);
+}
+.timeline .line-link {
+  margin-top: 1em;
+  text-align: left;
+  font-size: clamp(14px, 1vw, 19px);
+}
+@media (max-width: 1120px) {
+  .achievements {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 24px;
+  }
+  .achievements h3 {
+    grid-column: 1 / -1;
+  }
 }
 .certs {
   display: grid;
@@ -1045,6 +1130,17 @@ footer {
 }
 .foot-head .tag {
   background: #ffffff17;
+  min-height: 36px;
+  transition:
+    background 0.25s,
+    transform 0.5s var(--spring);
+}
+.foot-head .tag:is(:hover, :focus-visible) {
+  background: #ffffff2b;
+  transform: translateY(-2px);
+}
+.foot-head .tag:hover:before {
+  transform: rotate(90deg);
 }
 .headline {
   font-size: min(14.3vw, 270px);
@@ -1114,6 +1210,28 @@ footer {
   color: #bfbfba;
   font-size: 14px;
   gap: 18px;
+  flex-wrap: wrap;
+}
+.legal a {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 36px;
+  color: #fffaf4;
+}
+.legal a::before {
+  content: "";
+  width: 1.25em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 17%, #fff 3%, transparent 15%),
+    radial-gradient(circle, #251732 14%, #251434a6 43%, transparent 68%),
+    conic-gradient(#ff9c70, #ae75ff, #68baff, #fae1ff, #ff6332, #ff9c70);
+  transition: transform 0.5s var(--spring);
+}
+.legal a:is(:hover, :focus-visible)::before {
+  transform: translateY(-2px) scale(1.25);
 }
 .legal a:hover,
 .foot-links > a:hover,
@@ -1123,7 +1241,7 @@ footer {
   color: var(--fire);
 }
 
-/* Menu and project drawer are native dialogs for keyboard and focus handling. */
+/* Native dialogs handle keyboard navigation and focus restoration. */
 dialog {
   border: 0;
   padding: 0;
@@ -1141,6 +1259,76 @@ dialog::backdrop {
 }
 dialog.closing::backdrop {
   animation: fade 0.25s both;
+}
+#contact-options {
+  width: min(460px, 92vw);
+  max-height: 92dvh;
+  margin: auto;
+  padding: clamp(18px, 5vw, 36px);
+  box-shadow: 0 28px 95px #0004;
+  border-radius: 9px;
+  animation: contact-in 0.48s var(--ease) both;
+}
+#contact-options.closing {
+  animation: contact-in 0.2s ease-in reverse both;
+}
+@keyframes contact-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.contact-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: -6px -6px 16px 0;
+}
+.contact-head > svg {
+  color: var(--accent);
+  font-size: 34px;
+}
+.contact-head .close {
+  background: var(--well);
+}
+#contact-title {
+  font-size: clamp(40px, 12vw, 65px);
+}
+#contact-options .address {
+  font-size: clamp(14px, 4.2vw, 20px);
+  justify-content: space-between;
+  margin: 8px 0 28px;
+  gap: 3px;
+}
+#contact-options .address output {
+  color: var(--accent);
+}
+.contact-methods a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 0;
+  border-top: 1px solid var(--line);
+  transition:
+    color 0.2s,
+    padding-left 0.5s var(--spring);
+}
+.contact-methods a:is(:hover, :focus-visible) {
+  color: var(--accent);
+  padding-left: 6px;
+}
+.contact-methods svg:first-child {
+  font-size: 21px;
+}
+.contact-methods .out {
+  margin-left: auto;
+}
+.contact-methods a:hover .out {
+  transform: translate(2px, -2px);
 }
 #menu {
   background: rgba(15, 15, 14, 0.97);
@@ -1759,15 +1947,12 @@ dialog.closing::backdrop {
   .timeline p {
     margin-top: 10px;
   }
-  .highlights {
-    display: grid;
-    justify-items: start;
-    margin-bottom: 24px;
-    line-height: 1.3;
-    gap: 6px;
+  .achievements {
+    grid-template-columns: 1fr;
+    row-gap: 22px;
   }
-  .highlights span {
-    display: none;
+  .achievements strong {
+    margin-bottom: 0.15em;
   }
   .certificate {
     grid-template-columns: 23% 1fr auto;

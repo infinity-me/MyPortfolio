@@ -3,6 +3,8 @@ import { certificates } from "../certificates";
 import social from "../social.json";
 import icons from "../icons.json";
 import { installMotion, reduced, reveal, slide } from "./motion";
+import { projectBackdrop } from "./projectBackdrop";
+import { connectPortal } from "../edgePortal";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -73,24 +75,52 @@ for (const group of $$(".socials")) {
     )
     .join("");
 }
-let copyTimer;
-$(".copy").onclick = async () => {
-  const field = $(".address a"),
-    message = $(".address output");
-  clearTimeout(copyTimer);
-  try {
-    await navigator.clipboard.writeText(field.textContent);
-    message.textContent = "Email copied";
-  } catch {
-    const range = document.createRange();
-    range.selectNodeContents(field);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    message.textContent = "Select Copy to save the address";
-  }
-  copyTimer = setTimeout(() => (message.textContent = ""), 2600);
-};
+
+// Reuse the footer details and offer web options even without a mail handler.
+const contact = $("#contact-options");
+const methods = $(".contact-methods");
+const email = $(".address a").textContent.trim();
+const phone = $('.foot-links a[href^="tel:"]');
+const compose =
+  "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(email);
+methods.innerHTML = [
+  ["Gmail", "Compose in Gmail", compose],
+  ...links.filter(([key]) => key === "Whatsapp" || key === "Linkedin"),
+]
+  .map(
+    ([key, label, url]) =>
+      `<a href="${url}" ${external}>${logo(social[key])}${label}${icon("arrow", "out")}</a>`,
+  )
+  .join("");
+const call = phone.cloneNode(true);
+call.textContent = "Call " + phone.textContent;
+call.insertAdjacentHTML(
+  "afterbegin",
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2Z"/></svg>',
+);
+call.insertAdjacentHTML("beforeend", icon("arrow", "out"));
+methods.append(call);
+methods.before($("footer .address").cloneNode(true));
+for (const address of $$(".address")) {
+  const field = address.querySelector("a");
+  const message = address.querySelector("output");
+  let copyTimer;
+  address.querySelector(".copy").onclick = async () => {
+    clearTimeout(copyTimer);
+    try {
+      await navigator.clipboard.writeText(email);
+      message.textContent = "Email copied";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(field);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      message.textContent = "Select Copy to save the address";
+    }
+    copyTimer = setTimeout(() => (message.textContent = ""), 2600);
+  };
+}
 
 const tools = [
   ["React", "React"],
@@ -113,39 +143,11 @@ $(".track").innerHTML =
 // The project IDs are the same as the seven doors in the 3D world.
 const work = [
   [
-    2,
-    "safarnama",
-    ["Web", "Mobile"],
-    "Travel",
-    "A group trip starts with a route and a limited number of seats. I connected itineraries, registrations and reviews to one database, then built an Android app so trip leaders could manage bookings on the move.",
-  ],
-  [
-    1,
-    "dera",
-    ["Mobile"],
-    "Android",
-    "Flatmates rarely split every bill the same way. I built six ways to divide expenses and a settlement tool that works out who owes whom. Room keeps entries on the device and Supabase syncs shared records.",
-  ],
-  [
     3,
     "businnex",
     ["Desktop", "Web", "AI"],
     "Retail",
     "A slow connection shouldn’t stop a checkout. I used SQLite for local billing on Windows and built two-way sync with the cloud. Store owners can hold carts, track expiring stock and follow customer balances.",
-  ],
-  [
-    0,
-    "school",
-    ["Web", "AI"],
-    "Education",
-    "I moved the school’s existing student records out of a legacy database. Over 60 API endpoints now serve separate views for staff, students and administrators, from the admissions desk to printable fee receipts.",
-  ],
-  [
-    4,
-    "notes",
-    ["Mobile", "Desktop"],
-    "Productivity",
-    "I built local full-text search so people can find an old note without a network connection. Native Kotlin modules connect biometric unlock and Android Autofill to the React Native interface.",
   ],
   [
     5,
@@ -155,11 +157,39 @@ const work = [
     "I’m building a tournament engine that keeps scores and bracket updates in sync with Socket.io. The question generator uses Groq, while ELO ratings track how each player performs over time.",
   ],
   [
+    4,
+    "notes",
+    ["Mobile", "Desktop"],
+    "Productivity",
+    "I built local full-text search so people can find an old note without a network connection. Native Kotlin modules connect biometric unlock and Android Autofill to the React Native interface.",
+  ],
+  [
+    1,
+    "dera",
+    ["Mobile"],
+    "Android",
+    "Flatmates rarely split every bill the same way. I built six ways to divide expenses and a settlement tool that works out who owes whom. Room keeps entries on the device and Supabase syncs shared records.",
+  ],
+  [
+    0,
+    "school",
+    ["Web", "AI"],
+    "skpsps.in",
+    "I moved the school’s existing student records out of a legacy database. Over 60 API endpoints now serve separate views for staff, students and administrators, from the admissions desk to printable fee receipts.",
+  ],
+  [
     6,
     "cortex",
     ["Web", "AI"],
     "Recruitment",
     "I’m building a candidate search tool that looks for evidence of skills beyond repeated keywords. Qdrant retrieves related profiles and an interview agent adapts its next question to the last answer.",
+  ],
+  [
+    2,
+    "safarnama",
+    ["Web", "Mobile"],
+    "Travel",
+    "A group trip starts with a route and a limited number of seats. I connected itineraries, registrations and reviews to one database, then built an Android app so trip leaders could manage bookings on the move.",
   ],
 ].map(([id, cover, tags, field, story]) => {
   const [name] = projects[id];
@@ -179,7 +209,7 @@ async function dismiss(dialog) {
   dialog.close();
   dialog.classList.remove("closing");
 }
-for (const dialog of [menu, viewer]) {
+for (const dialog of [menu, viewer, contact]) {
   dialog.querySelector(".close").onclick = () => dismiss(dialog);
   dialog.oncancel = (e) => {
     e.preventDefault();
@@ -197,7 +227,16 @@ for (const dialog of [menu, viewer]) {
       dismiss(dialog);
   };
 }
-for (const link of $$('#menu a[href^="#"]'))
+for (const trigger of $$('[aria-controls="contact-options"]')) {
+  trigger.onclick = async (e) => {
+    e.preventDefault();
+    if (menu.open) await dismiss(menu);
+    contact.querySelector("output").textContent = "";
+    contact.showModal();
+    contact.scrollTop = 0;
+  };
+}
+for (const link of $$('#menu a[href^="#"]:not([aria-haspopup])'))
   link.onclick = async (e) => {
     e.preventDefault();
     await dismiss(menu);
@@ -321,3 +360,7 @@ $(".certs").innerHTML = certificates
   .join("");
 installMotion();
 renderWork();
+projectBackdrop($("#work"), reduced);
+connectPortal();
+// Land in the footer before the incoming page is captured for the bubble reveal.
+if (location.hash === "#end") $("#end").scrollIntoView({ behavior: "instant" });

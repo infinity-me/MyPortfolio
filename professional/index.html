@@ -4,7 +4,9 @@
     <meta charset="UTF-8" />
     <style>
       @media (prefers-reduced-motion: no-preference) {
-        @view-transition { navigation: auto; }
+        @view-transition {
+          navigation: auto;
+        }
       }
     </style>
     <meta
@@ -90,7 +92,13 @@
             <a href="#about" data-roll>About</a>
             <a href="#work" data-roll>Work</a>
             <a href="#experience" data-roll>Experience</a>
-            <a href="#contact" data-roll>Contact</a>
+            <a
+              href="#contact"
+              data-roll
+              aria-haspopup="dialog"
+              aria-controls="contact-options"
+              >Contact</a
+            >
           </nav>
           <div class="mode-switch" role="group" aria-label="Portfolio view">
             <a href="/" aria-label="3D World, AMANVERSE"
@@ -171,16 +179,16 @@
         <div class="feature">
           <button
             class="cover"
-            data-project="2"
+            data-project="3"
             data-tilt
-            aria-label="Featured project, Safarnama"
+            aria-label="Featured project, Businnex"
           >
             <span class="crop"
-              ><img src="/work/safarnama.webp" alt="" width="618" height="618"
+              ><img src="/work/businnex.webp" alt="" width="618" height="618"
             /></span>
             <span class="caption"
               ><svg class="spark" aria-hidden="true"><use href="#star" /></svg
-              >Safarnama<svg class="out" aria-hidden="true">
+              >Businnex<svg class="out" aria-hidden="true">
                 <use href="#arrow" /></svg
             ></span>
           </button>
@@ -193,7 +201,11 @@
             <svg aria-hidden="true"><use href="#globe" /></svg> Kanpur, IN
             <span>•</span> <time></time>
           </div>
-          <a class="cta" href="#contact"
+          <a
+            class="cta"
+            href="#contact"
+            aria-haspopup="dialog"
+            aria-controls="contact-options"
             ><span data-roll>Let’s talk</span
             ><span class="square"
               ><svg aria-hidden="true"><use href="#arrow" /></svg></span
@@ -287,6 +299,7 @@
         </div>
       </section>
       <section class="work section" id="work">
+        <div class="work-sky" aria-hidden="true"><canvas></canvas></div>
         <div class="wrap">
           <div class="section-heading reveal">
             <span class="tag">Projects</span>
@@ -308,6 +321,27 @@
           <span class="tag">Experience</span>
           <h2>Roles &amp; <em>leadership.</em></h2>
         </div>
+        <div class="achievements reveal">
+          <h3 class="tag">Achievements</h3>
+          <div>
+            <strong>Special Prize</strong>
+            <p>UP Uprise · Uttar Pradesh Startup &amp; Innovation Event</p>
+          </div>
+          <div>
+            <strong>3rd place</strong>
+            <button data-cert="0" aria-haspopup="dialog">
+              CSJMIF Ideathon 2026
+              <svg aria-hidden="true"><use href="#arrow" /></svg>
+            </button>
+          </div>
+          <div>
+            <strong>5+ live products</strong>
+            <a href="#work"
+              >Web, Android &amp; desktop
+              <svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+          </div>
+        </div>
         <div class="timeline">
           <article class="reveal">
             <span>Jan 2025 — Present</span>
@@ -315,10 +349,14 @@
               <h3>SKP Sainik Public School</h3>
               <b>Web Developer &amp; Technical Manager</b>
               <p>
-                I built the school website and a 15-module management system,
-                migrated legacy records and now manage hosting and updates. This
-                work included a seven-month full-stack internship.
+                I built skpsps.in and a 15-module school management system with
+                over 60 API endpoints. I migrated student records from VIDYAOne,
+                added a Gemini helpdesk and automated database backups.
               </p>
+              <button class="line-link" data-cert="3" aria-haspopup="dialog">
+                Seven-month internship certificate
+                <svg aria-hidden="true"><use href="#arrow" /></svg>
+              </button>
             </div>
           </article>
           <article class="reveal">
@@ -327,8 +365,9 @@
               <h3>MS Security</h3>
               <b>Technical Department Manager</b>
               <p>
-                I manage technical operations in Gorakhpur and connect the
-                agency’s hardware, software and internal reporting systems.
+                I manage technical operations in Gorakhpur, connect hardware and
+                software across agency sites, and work with management on
+                operational reporting and internal IT workflows.
               </p>
             </div>
           </article>
@@ -341,6 +380,10 @@
                 I spent four weeks working on core JavaScript, object-oriented
                 programming and modular code.
               </p>
+              <button class="line-link" data-cert="5" aria-haspopup="dialog">
+                JavaScript internship certificate
+                <svg aria-hidden="true"><use href="#arrow" /></svg>
+              </button>
             </div>
           </article>
           <article class="reveal">
@@ -349,9 +392,10 @@
               <h3>Robo Rumble</h3>
               <b>Graphic Design Lead &amp; Core Team Member</b>
               <p>
-                I led a team of designers for two national robotics
-                championships at UIET, from the visual identity to 20-foot arena
-                backdrops.
+                I led a team of five or more designers for Robo Rumble 2.0 and
+                3.0, two consecutive national robotics championships at UIET. We
+                created the visual identity, digital artwork and arena backdrops
+                over 20 feet wide.
               </p>
             </div>
           </article>
@@ -362,24 +406,29 @@
           <span class="tag">Recognition</span>
           <h2>Awards &amp; <em>certificates.</em></h2>
         </div>
-        <p class="highlights">
-          Special prize at UP Uprise <span>✳</span> Third place at CSJMIF
-          Ideathon 2026
-        </p>
         <div class="certs"></div>
       </section>
     </main>
     <footer id="contact">
       <div class="wrap">
         <div class="foot-head">
-          <span class="tag">Contact</span
+          <button
+            class="tag"
+            aria-haspopup="dialog"
+            aria-controls="contact-options"
+          >
+            Contact</button
           ><a class="line-link" href="#home"
             ><span data-roll>Back to top</span> ↑</a
           >
         </div>
-        <a class="headline reveal" href="mailto:mauryaman2005@gmail.com"
-          >Let’s talk<svg aria-hidden="true"><use href="#arrow" /></svg
-        ></a>
+        <button
+          class="headline reveal"
+          aria-haspopup="dialog"
+          aria-controls="contact-options"
+        >
+          Let’s talk<svg aria-hidden="true"><use href="#arrow" /></svg>
+        </button>
         <div class="foot-links">
           <div class="address">
             <a href="mailto:mauryaman2005@gmail.com">mauryaman2005@gmail.com</a>
@@ -403,9 +452,9 @@
           <a href="tel:+916392708964">+91 63927 08964</a>
           <div class="socials"></div>
         </div>
-        <div class="legal">
+        <div class="legal" id="end">
           <span>© <span class="year"></span> Maurya Aman Satyendra</span
-          ><a href="/">3D World ↗</a>
+          ><a href="/">Scroll into 3D World ↓</a>
         </div>
       </div>
     </footer>
@@ -420,7 +469,12 @@
             <a href="#home">Home</a><a href="#about">About</a
             ><a href="#work">Work</a><a href="#experience">Experience</a
             ><a href="#recognition">Recognition</a
-            ><a href="#contact">Contact</a>
+            ><a
+              href="#contact"
+              aria-haspopup="dialog"
+              aria-controls="contact-options"
+              >Contact</a
+            >
           </nav>
           <div class="menu-side">
             <a href="/resume.pdf" target="_blank" rel="noopener">Résumé ↗</a
@@ -430,6 +484,18 @@
           </div>
         </div>
       </div>
+    </dialog>
+    <dialog id="contact-options" aria-labelledby="contact-title">
+      <div class="contact-head">
+        <svg aria-hidden="true"><use href="#star" /></svg>
+        <button
+          class="close"
+          aria-label="Close contact options"
+          autofocus
+        ></button>
+      </div>
+      <h2 id="contact-title">Let’s talk</h2>
+      <div class="contact-methods"></div>
     </dialog>
     <dialog id="viewer" aria-labelledby="viewer-title">
       <button class="close" aria-label="Close details" autofocus></button>

@@ -53,7 +53,9 @@ try {
     ),
     false,
   );
-  assert.equal(await desktop.locator("canvas").count(), 0);
+  assert.equal(await desktop.locator("#world").count(), 0);
+  const sky = desktop.locator("#work canvas");
+  assert.ok(await sky.evaluate((c) => !!c.getContext("2d")));
   assert.equal(await desktop.getAttribute("html", "data-theme"), "light");
   await snap(desktop, "professional");
   await desktop.click(".theme");
@@ -62,13 +64,25 @@ try {
   await ready(desktop);
   assert.equal(await desktop.getAttribute("html", "data-theme"), "dark");
   await snap(desktop, "professionalDark");
+  const contact = desktop.locator("#contact-options");
+  for (const trigger of ['.mast nav [href="#contact"]', ".reach .cta"]) {
+    await desktop.click(trigger);
+    await contact.waitFor({ state: "visible" });
+    await close(desktop);
+    assert.equal(
+      await desktop
+        .locator(trigger)
+        .evaluate((el) => el === document.activeElement),
+      true,
+    );
+  }
   await desktop.hover(".cover");
   await desktop.waitForSelector(".cover.tracking");
   await desktop.click(".cover");
   await desktop.waitForSelector("#viewer[open]");
-  assert.equal(await desktop.textContent("#viewer-title"), "Safarnama");
+  assert.equal(await desktop.textContent("#viewer-title"), "Businnex");
   await desktop.click("#viewer .next");
-  assert.equal(await desktop.textContent("#viewer-title"), "Dera");
+  assert.equal(await desktop.textContent("#viewer-title"), "Qyro Arena");
   await close(desktop);
   await desktop.click(".hamburger");
   await desktop.click('#menu a[href="#work"]');
@@ -80,6 +94,32 @@ try {
       ) < 2,
   );
   await desktop.emulateMedia({ reducedMotion: "reduce" });
+  assert.deepEqual(
+    await desktop
+      .locator(".project button")
+      .evaluateAll((buttons) => buttons.map((b) => Number(b.dataset.project))),
+    [3, 5, 4, 1, 0, 6, 2],
+  );
+  // With ambient motion disabled, each change must come from input.
+  const sample = () =>
+    sky.evaluate((c) => {
+      const ctx = c.getContext("2d");
+      const ratio = c.width / c.clientWidth;
+      const y = 400 - c.getBoundingClientRect().top;
+      return [0, 80].map((dx) =>
+        Array.from(ctx.getImageData((50 + dx) * ratio, y * ratio, 1, 1).data),
+      );
+    });
+  await desktop.mouse.move(10, 10);
+  await desktop.waitForTimeout(160);
+  const idle = await sample();
+  await desktop.mouse.move(50, 400);
+  await desktop.waitForTimeout(160);
+  const hover = await sample();
+  assert.notDeepEqual(hover, idle);
+  await desktop.mouse.click(50, 400);
+  await desktop.waitForTimeout(130);
+  assert.notDeepEqual(await sample(), hover);
   for (const [filter, total] of [
     ["AI", 4],
     ["Mobile", 3],
@@ -116,6 +156,14 @@ try {
       assert.equal(await desktop.getAttribute(".destinations a", "href"), link);
     await close(desktop);
   }
+  for (const i of [0, 3, 5]) {
+    await desktop.click(`#experience [data-cert="${i}"]`);
+    assert.equal(
+      await desktop.textContent("#viewer-title"),
+      certificates[i].title,
+    );
+    await close(desktop);
+  }
   for (const c of certificates) {
     await desktop.click(`.certificate[data-cert="${c.i}"]`);
     assert.equal(await desktop.textContent("#viewer-title"), c.title);
@@ -128,11 +176,35 @@ try {
   }
   const pdf = await desktop.request.get(new URL("/resume.pdf", base).href);
   assert.equal((await pdf.body()).subarray(0, 4).toString(), "%PDF");
-  await desktop.click(".copy");
+  await desktop.click("footer .copy");
   assert.equal(
     await desktop.evaluate(() => navigator.clipboard.readText()),
     "mauryaman2005@gmail.com",
   );
+  await desktop.click(".foot-head .tag");
+  await contact.waitFor({ state: "visible" });
+  const email = "mauryaman2005@gmail.com";
+  const gmail = new URL(
+    await contact
+      .getByRole("link", { name: "Compose in Gmail" })
+      .getAttribute("href"),
+  );
+  assert.equal(gmail.origin, "https://mail.google.com");
+  assert.equal(gmail.searchParams.get("to"), email);
+  for (const href of [
+    "mailto:" + email,
+    "tel:+916392708964",
+    "https://wa.me/916392708964",
+    "https://www.linkedin.com/in/maurya-aman-satyendra/",
+  ])
+    assert.equal(await contact.locator(`a[href="${href}"]`).count(), 1);
+  await contact.locator(".copy").click();
+  await contact.getByText("Email copied").waitFor();
+  await close(desktop);
+  await desktop.click("footer .headline svg");
+  await contact.waitFor({ state: "visible" });
+  await desktop.mouse.click(10, 10);
+  await contact.waitFor({ state: "hidden" });
   await desktop.click(".legal a");
   await desktop.waitForSelector("body[data-mode=studio] #enter");
   await desktop.click("#quick");
@@ -205,6 +277,21 @@ try {
     assert.ok(valid, "Invalid layout at " + width);
   }
   await phone.tap(".theme");
+  await phone.tap(".hamburger");
+  await phone.tap('#menu a[href="#contact"]');
+  await phone.waitForSelector("#contact-options[open]");
+  assert.equal(await phone.isVisible("#menu"), false);
+  await phone.tap("#contact-options .close");
+  for (const trigger of [".reach .cta", ".foot-head .tag", ".headline"]) {
+    await phone.tap(trigger);
+    await phone.waitForSelector("#contact-options[open]");
+    assert.ok(
+      await phone
+        .locator("#contact-options")
+        .evaluate((el) => el.scrollWidth === el.clientWidth),
+    );
+    await phone.tap("#contact-options .close");
+  }
   await phone.tap(".hamburger");
   await phone.tap('#menu a[href="#recognition"]');
   await phone.waitForURL(url + "#recognition");

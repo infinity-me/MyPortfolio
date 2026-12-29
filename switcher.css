@@ -123,32 +123,166 @@ body.orbit .mode-switch {
     width: 30px;
   }
 }
+/* Pull a glass bubble out of the seam between the two views. */
+.edge-bubble {
+  --pull: 0;
+  --edge: calc(26px + var(--pull) * 76px);
+  position: fixed;
+  z-index: 120;
+  pointer-events: none;
+  left: 50%;
+  bottom: var(--edge);
+  width: 136px;
+  height: 136px;
+  translate: -50% 50%;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.3);
+  transition:
+    opacity 0.22s,
+    top 0.24s,
+    bottom 0.24s,
+    transform 0.32s cubic-bezier(0.18, 1.42, 0.4, 1);
+}
+body[data-mode] .edge-bubble {
+  top: var(--edge);
+  bottom: auto;
+  translate: -50% -50%;
+}
+.edge-bubble.charging {
+  opacity: 1;
+  transform: scale(calc(0.79 + var(--pull) * 0.3));
+}
+.edge-bubble::before,
+.edge-bubble::after,
+.edge-bubble i {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid #fff9;
+  background:
+    radial-gradient(ellipse 19% 8% at 37% 10%, #fffc, transparent),
+    radial-gradient(
+      circle at 50% 52%,
+      #120f29 12%,
+      #251434ae 48%,
+      #ffdcfa26 67%,
+      #fff9 72%
+    ),
+    conic-gradient(
+      from -30deg,
+      #ff9c70,
+      #ae75ff,
+      #68baff,
+      #fae1ff,
+      #ff6332,
+      #ff9c70
+    );
+  box-shadow:
+    inset -7px -9px 16px #ffbbdb4a,
+    inset 2px 4px 6px #ffffff84,
+    0 10px 54px #8d60ef52;
+}
+.edge-bubble::after {
+  opacity: 0;
+  background: transparent;
+}
+.edge-bubble span {
+  position: relative;
+  color: #fff;
+  font:
+    600 14px/1.2 system-ui,
+    sans-serif;
+  letter-spacing: -0.04em;
+  text-shadow: 0 1px 4px #0c0a22;
+}
 @media (prefers-reduced-motion: no-preference) {
+  .edge-bubble.popping::before,
+  .edge-bubble.popping span {
+    animation: bubble-pop 0.39s ease-out both;
+  }
+  .edge-bubble.popping::after {
+    animation: bubble-ring 0.45s 0.18s ease-out both;
+  }
+  .edge-bubble i {
+    margin: auto;
+    width: 13px;
+    height: 13px;
+    animation: bubble-drop 0.36s 0.18s ease-out both;
+  }
+  @keyframes bubble-pop {
+    32% {
+      transform: scale(1.22, 0.8);
+    }
+    58% {
+      transform: scale(0.97, 1.38);
+      opacity: 1;
+    }
+    to {
+      transform: scale(2.1);
+      opacity: 0;
+    }
+  }
+  @keyframes bubble-ring {
+    from {
+      transform: scale(0.94);
+      opacity: 1;
+    }
+    to {
+      transform: scale(5);
+      opacity: 0;
+    }
+  }
+  @keyframes bubble-drop {
+    from {
+      transform: rotate(var(--angle)) translateY(55px) scale(0);
+    }
+    45% {
+      opacity: 1;
+    }
+    to {
+      transform: rotate(var(--angle)) translateY(var(--distance)) scale(1.17);
+      opacity: 0;
+    }
+  }
+  :root {
+    --portal-origin: 50% 94%;
+  }
+  :root[data-theme] {
+    --portal-origin: 50% 6%;
+  }
   ::view-transition-old(root) {
-    animation: switch-out 0.5s cubic-bezier(0.62, 0, 0.22, 1) both;
+    animation: switch-out 0.62s cubic-bezier(0.62, 0, 0.22, 1) both;
   }
   ::view-transition-new(root) {
-    animation: switch-in 0.65s cubic-bezier(0.27, 0.86, 0.3, 1) both;
+    animation: switch-in 0.8s cubic-bezier(0.22, 0.84, 0.28, 1) both;
+    transform-origin: var(--portal-origin);
   }
   @keyframes switch-in {
     from {
-      clip-path: inset(0 0 100%);
-      transform: translateY(-7%) scaleY(1.08);
+      clip-path: circle(0 at var(--portal-origin));
+      transform: scale(0.86, 1.17);
+    }
+    60% {
+      transform: scale(1.02, 0.99);
     }
     to {
-      clip-path: inset(0);
+      clip-path: circle(125vmax at var(--portal-origin));
       transform: none;
     }
   }
   @keyframes switch-out {
     to {
-      transform: translateY(10%) scale(0.95);
+      transform: scale(0.92, 0.88);
       opacity: 0;
     }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mode-switch > * {
+  .mode-switch > *,
+  .edge-bubble {
     transition: none;
   }
 }
