@@ -48,6 +48,8 @@ try {
   await page.keyboard.up("Shift");
   await k("e");
   await page.waitForSelector("#panel[open]");
+  assert.match(await page.innerText("#panel"), /Four pioneers/);
+  await page.click("#details summary");
   assert.match(await page.innerText("#panel"), /CSJMU/);
   await k("Escape");
   await k("m");

@@ -5,7 +5,7 @@ import "./adventure.css";
 
 import { companion } from "./companion";
 import { life } from "./life";
-let town;
+let town, daylight;
 import { site, shifts } from "./districts";
 import * as T from "three";
 import { tribute } from "./master";
@@ -21,6 +21,8 @@ import { campusAngle, campusPoint } from "./landmarks";
 import { realms, showPanel } from "./exhibits";
 import { fx, audio, music } from "./sound";
 import { story } from "./story";
+import { pioneers } from "./monument";
+import { worldLight } from "./worldLight";
 import { contact, quick, inspect } from "./portfolio";
 import { display } from "./portfolio";
 import { gallery, journey } from "./gallery";
@@ -194,6 +196,7 @@ function canvasCursor() {
 function prepare() {
   if (hub) return;
   hub = plaza();
+  daylight = worldLight(renderer, hub, player.root);
   town = life({
     hub,
     v: player,
@@ -216,6 +219,7 @@ function prepare() {
 // Cached interiors stay off the scene graph while the visitor is elsewhere.
 function detachLevel() {
   if (!level) return;
+  if (level === hub) daylight.leave(scene);
   level.root.visible = false;
   level.root.removeFromParent();
 }
@@ -230,6 +234,7 @@ function load(i) {
   }
   level = i < 0 ? hub : dimensions[i];
   scene.add(level.root);
+  if (level === hub) daylight.enter(scene);
   office.room.removeFromParent();
   level.root.visible = true;
   office.room.visible = false;
@@ -420,7 +425,7 @@ $("routes").innerHTML = ["Central plaza", ...projects.map((p) => p[0])]
       "<div><button>" +
       s +
       "<span>" +
-      (j ? roads[j - 1] : "Statue") +
+      (j ? roads[j - 1] : "Four pioneers") +
       " →</span></button>" +
       (j
         ? '<a href="' +
@@ -453,6 +458,8 @@ for (const dialog of [map, panel, sheet]) {
     if (portraitShot && dialog === panel) {
       camera.position.copy(portraitShot.pos);
       camera.quaternion.copy(portraitShot.rotation);
+      camera.zoom = portraitShot.zoom;
+      camera.clearViewOffset();
       portraitShot = null;
       panel.classList.remove("profile");
       player.root.visible = mode === "play";
@@ -607,7 +614,11 @@ function interact() {
     portraitShot = {
       pos: camera.position.clone(),
       rotation: camera.quaternion.clone(),
-      at: performance.now() / 1000,
+      zoom: camera.zoom,
+      offset: new T.Vector2(),
+      angle: 0,
+      orbit: false,
+      view: null,
     };
     panel.classList.add("profile");
   }
@@ -618,16 +629,29 @@ function interact() {
     player.root.visible = false;
     const tools = document.createElement("div");
     tools.className = "portraitTools";
-    for (let view of ["Portrait", "Laptop", "Plaque", "360°"]) {
-      let btn = document.createElement("button");
-      btn.textContent = view;
+    const title = panel.querySelector("h2");
+    title.after(tools);
+    for (const view of [...pioneers, null, "360°"]) {
+      const btn = document.createElement("button");
+      const orbit = view === "360°";
+      btn.textContent = orbit
+        ? view
+        : view
+          ? view.name.split(" ").at(-1)
+          : "All four";
       btn.onclick = () => {
-        portraitShot.view = view;
-        portraitShot.since = performance.now() / 1000;
+        portraitShot.orbit = orbit;
+        portraitShot.view = orbit ? null : view;
+        title.textContent = view?.name || "Four pioneers";
+        $("pioneerInfo").textContent =
+          view?.text ||
+          "Select a name to inspect the sculpture and discover the object it holds.";
+        for (const b of tools.children)
+          b.setAttribute("aria-pressed", String(b === btn));
       };
       tools.append(btn);
     }
-    panel.querySelector("h2").after(tools);
+    tools.children[pioneers.length].click();
   }
 }
 action.onclick = interact;
@@ -721,7 +745,7 @@ $("world").addEventListener("pointerup", (e) => {
     if (
       !walk.overview &&
       ray.ray.intersectsBox(
-        new T.Box3(V(-1.18, 2.32, -1.1), V(1.18, 7.95, 1.22)),
+        new T.Box3(V(-3.86, 0.38, -1.1), V(3.86, 6.55, 1.65)),
       )
     ) {
       if (nearest?.kind === "about") interact();
@@ -912,7 +936,7 @@ function run(now) {
     player.update(dt, t);
     if (scene.fog) scene.fog.density = 0.009 - 0.007 * ease((t - start) / 7);
     tributeShow.animate(t, true, t - start);
-    renderer.render(scene, camera);
+    daylight.render(scene, camera, t, pixelScale);
     return;
   }
   if (mode === "atlas") {
@@ -935,29 +959,53 @@ function run(now) {
       updateHud();
     }
     if (portraitShot) {
-      const narrow = camera.aspect < 1;
-      const opt = portraitShot.view,
-        orbit = (t - portraitShot.since) * 0.35;
-      const [eye, aim] =
-        opt === "Laptop"
-          ? [V(-0.454, 6.61, 3.56), V(-0.91, 6.23, 1.35)]
-          : opt === "Plaque"
-            ? [V(0, 3.41, 10.71), V(0, 1.45, 3.51)]
-            : opt === "360°"
-              ? [
-                  V(Math.sin(orbit) * 11, 5.9, Math.cos(orbit) * 11),
-                  V(0, 4.76, 0),
-                ]
-              : [V(-0.46, 7.32, 2.97), V(0.042, 7.1, 0.12)];
-      const offset = eye
-        .clone()
-        .sub(aim)
-        .multiplyScalar(narrow ? 1.12 / camera.aspect : 1);
-      eye.copy(aim).add(offset);
-      if (!narrow)
-        aim.addScaledVector(V(offset.z, 0, -offset.x), camera.aspect * 0.226);
-      else aim.y -= offset.length() * 0.21;
+      const narrow = camera.aspect <= 1;
+      const shot = portraitShot;
+      const opt = shot.view;
+      const tan = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+      const aim = opt ? V(opt.x, 1.48 + opt.scale * 1.39, opt.z) : V(0, 3.4, 0);
       const alpha = 1 - Math.exp(-dt * 8);
+      // Keep the camera inside the ring of trees. Shift the lens to make
+      // room for the panel without looking across neighbouring nameplates.
+      const halfHeight = opt
+        ? Math.max(narrow ? 3.65 : 2.26, 1.5 / camera.aspect)
+        : Math.max(narrow ? 7.5 : 4.65, (narrow ? 4.9 : 9.95) / camera.aspect);
+      const distance = Math.min(12.25, halfHeight / tan);
+      camera.zoom = T.MathUtils.lerp(
+        camera.zoom,
+        (distance * tan) / halfHeight,
+        alpha,
+      );
+      shot.offset.x = T.MathUtils.lerp(
+        shot.offset.x,
+        narrow ? 0 : Math.min(0.225, 0.36 / camera.aspect),
+        alpha,
+      );
+      shot.offset.y = T.MathUtils.lerp(
+        shot.offset.y,
+        narrow ? 0.235 : 0,
+        alpha,
+      );
+      camera.setViewOffset(
+        innerWidth,
+        innerHeight,
+        shot.offset.x * innerWidth,
+        shot.offset.y * innerHeight,
+        innerWidth,
+        innerHeight,
+      );
+      if (shot.orbit)
+        shot.angle = ((shot.angle + dt * 0.32 + pi) % (2 * pi)) - pi;
+      else shot.angle *= 1 - alpha;
+      const eye = aim
+        .clone()
+        .add(
+          V(
+            distance * Math.sin(shot.angle),
+            opt ? 0.25 : 1.4,
+            distance * Math.cos(shot.angle),
+          ),
+        );
       camera.position.lerp(eye, alpha);
       const end = new T.Quaternion().setFromRotationMatrix(
         new T.Matrix4().lookAt(eye, aim, V(0, 1, 0)),
@@ -972,7 +1020,9 @@ function run(now) {
   }
   if (index === -1 && level && earned("master")) tributeShow.animate(t, false);
   friend.update(t, dt, sec);
-  renderer.render(scene, camera);
+  if (level === hub && hub?.root.visible)
+    daylight.render(scene, camera, t, pixelScale);
+  else renderer.render(scene, camera);
   if (mode === "storyAction") studioPlayer.draw(t);
   if (!preparing) {
     preparing = true;

@@ -1,4 +1,3 @@
-import * as T from "three";
 import {
   V,
   pi,
@@ -10,7 +9,6 @@ import {
   ring,
   lit,
   sign,
-  mat,
   contactShadow,
 } from "./shapes";
 import clips from "./motion.json";
@@ -35,24 +33,19 @@ function pose(clip, frame) {
     );
   return pts;
 }
-export function actor(parent, statue = false) {
+export function actor(parent) {
   const root = group(parent),
     head = group(root),
     torso = group(root),
     hips = group(root);
-  const bronze = new T.MeshStandardMaterial({
-    color: 0xcc8954,
-    metalness: 0.46,
-    roughness: 0.42,
-  });
-  const coat = statue ? bronze : 0x335065,
-    trim = statue ? 0xfac475 : 0xff9157,
-    pants = statue ? 0x957051 : 0x182335,
-    skin = statue ? bronze : 0xb96946,
-    sole = statue ? bronze : 0xddd4b9;
-  const expression = sculpt(head, skin, statue);
+  const coat = 0x335065,
+    trim = 0xff9157,
+    pants = 0x182335,
+    skin = 0xb96946,
+    sole = 0xddd4b9;
+  const expression = sculpt(head, skin);
   const headset = group(head);
-  if (!statue) {
+  {
     curve(
       headset,
       0x192333,
@@ -112,7 +105,7 @@ export function actor(parent, statue = false) {
     box(torso, coat, s * 0.1, 0.18, 0.129, 0.1, 0.124, 0.018, 0.008);
     box(torso, trim, s * 0.1, 0.22, 0.141, 0.078, 0.009, 0.004);
   }
-  if (!statue) {
+  {
     const patch = group(torso, 0, 0.23, -0.145);
     patch.rotation.y = pi;
     sign(patch, "Λ M", 0, 0, 0, 0.153, 0.115, "#ffac75");
@@ -124,7 +117,7 @@ export function actor(parent, statue = false) {
     const knee = ell(root, pants, 0, 0, 0, 0.083, 0.083, 0.085);
     const leg = cyl(root, pants, 0, 0, 0, 0.057, 1, 0.083);
     const shoe = group(root);
-    const shade = statue ? null : contactShadow(root, 0.394, 0.57, 0.91);
+    const shade = contactShadow(root, 0.394, 0.57, 0.91);
     box(shoe, sole, 0, -0.077, 0.05, 0.129, 0.044, 0.277, 0.021);
     box(shoe, pants, 0, -0.039, 0.05, 0.123, 0.072, 0.265, 0.032);
     box(shoe, trim, 0, -0.025, 0.025, 0.127, 0.024, 0.042, 0.005);
@@ -187,8 +180,8 @@ export function actor(parent, statue = false) {
     head.position.copy(p[3]).lerp(p[4], 0.39);
     head.rotation.set(
       sit ? 0.085 + press * 0.18 : 0.03,
-      statue ? -0.15 : Math.sin(time * 1.33) * 0.053,
-      statue ? 0.04 : Math.sin(time * 1.6) * 0.014,
+      Math.sin(time * 1.33) * 0.053,
+      Math.sin(time * 1.6) * 0.014,
     );
     limbs.forEach(
       (
@@ -281,31 +274,27 @@ export function actor(parent, statue = false) {
     if (!jump && airtime > 0.1) landing = 0.22;
     airtime = jump ? airtime + dt : 0;
     landing = Math.max(0, landing - dt);
-    const clip = statue
-      ? clips.Idle_arms
-      : opening
-        ? clips["Action_interact.glb"]
-        : jump
-          ? clips.Jump_in
-          : speed > 0.05
-            ? running
-              ? clips.Run_jog
-              : clips["Walk_forwards.glb"]
-            : clips["Idle_relaxed.glb"];
+    const clip = opening
+      ? clips["Action_interact.glb"]
+      : jump
+        ? clips.Jump_in
+        : speed > 0.05
+          ? running
+            ? clips.Run_jog
+            : clips["Walk_forwards.glb"]
+          : clips["Idle_relaxed.glb"];
     phase += (dt * speed) / (running ? 5.25 : 1.38);
     const next = pose(
       clip,
-      statue
-        ? 30
-        : opening
-          ? opening * 58
-          : jump
-            ? Math.min(clip.length - 1, airtime * 36)
-            : speed < 0.05
-              ? t * 30
-              : phase * clip.length,
+      opening
+        ? opening * 58
+        : jump
+          ? Math.min(clip.length - 1, airtime * 36)
+          : speed < 0.05
+            ? t * 30
+            : phase * clip.length,
     );
-    if (statue || opening || (!jump && speed <= 0.05)) {
+    if (opening || (!jump && speed <= 0.05)) {
       // Relax the source rig's broad ready stance into a neutral, asymmetric pose.
       for (const j of [6, 7, 8, 14, 15, 16]) next[j].x *= j < 9 ? 0.73 : 0.64;
       for (const j of [7, 8, 15, 16]) next[j].z *= 0.56;

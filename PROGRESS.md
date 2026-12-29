@@ -31,7 +31,7 @@ The route planner now evaluates distance on the walkable plane. The hill and sur
 
 The city tour now announces thirteen locations in their order along the tracks. Escape from the destination menu returns to the ride. A complete trip from Museum and back earned The Wanderer. Narration uses the browser speech interface when enabled. The button and captions were tested. Voice quality and pronunciation depend on installed voices.
 
-The portrait uses tapered cream frames, tinted lenses, extra swept hair and beard shading. The refreshed GLB passed a reload check. Beyond AMANVERSE now has a wider star field, shaded planetary bands and a dedicated journal emblem. The browser check verifies the locked hint, all three companion phrases, a single achievement, saved date, replay and optional final star.
+The plaza now groups four fixed bronze sculptures on one base. Each name in the inspection panel selects a close-up and a short explanation of the object shown. Beyond AMANVERSE now has a wider star field, shaded planetary bands and a dedicated journal emblem. The browser check verifies the locked hint, all three companion phrases, a single achievement, saved date, replay and optional final star.
 
 The chess test uses an isolated saved match one move from checkmate. The memory test uses the card icons to exercise all ten pairs. The Dash test uses deterministic lanes to check the 1,000 point threshold, normal speed, top speed and restart. These fixtures run in temporary browser profiles.
 
@@ -53,7 +53,7 @@ The local screenshots under `qa/` capture separate browser runs. Camera position
 | Sequence | Frames |
 | --- | --- |
 | Studio and transformation | [Desk](qa/amiDesk.jpg) · [Hand](qa/press.jpg) · [Room changing](qa/unfold.jpg) · [Plaza](qa/garden.jpg) |
-| Monument | [Portrait](qa/inspect0.jpg) · [Laptop](qa/inspect1.jpg) · [Plaque](qa/inspect2.jpg) · [Full figure](qa/inspect3.jpg) |
+| Monument | [Group](qa/pioneers.jpg) · [Tesla](qa/inspect0.jpg) · [Ramanujan](qa/inspect1.jpg) · [Einstein](qa/inspect2.jpg) · [Lovelace](qa/inspect3.jpg) |
 | Room interactions | [Book](qa/book.jpg) · [Gallery door](qa/hinge.jpg) · [Dream](qa/dream.jpg) |
 | Outdoor interactions | [Sunset](qa/afterglow.jpg) · [Rabbit](qa/RabbitVisit.jpg) · [Duck](qa/DuckVisit.jpg) · [Dash](qa/dashBridge.jpg) |
 | Railway | [Passenger](qa/passenger.jpg) · [Window](qa/windowSeat.jpg) · [Aerial](qa/aerialCam.jpg) |
@@ -62,7 +62,7 @@ The local screenshots under `qa/` capture separate browser runs. Camera position
 
 ## Scope and limits
 
-- The character and full-color monument are stylized. Rigged joints and authored head and hand animation approximate movement and expression. Clothing uses modeled folds and follows the rig.
+- The playable character and bronze sculptures are stylized. The character uses rigged joints and authored head and hand animation. Clothing uses modeled folds and follows the rig.
 - The project environments demonstrate product flows locally. Actual service access uses external links. The sky, distant city and aspirational planets are scenery.
 - Verification uses Chrome with WebGL, desktop viewports and emulated phone touch. Physical devices, other browser engines, external application handoff and sustained hardware frame rates remain unmeasured.
 - The production output is local. Separate browser cache entries hold the engine, WebGL renderer and character data. The largest JavaScript file is about 324 kB before compression. The gallery uses optimized previews and fetches large scans on inspection. Public assets include the résumé, portrait and certificate images.

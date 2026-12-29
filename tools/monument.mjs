@@ -20,13 +20,21 @@ try {
   );
   await page.goto(url);
   const result = await page.evaluate(async () => {
-    const { monument } = await import("/monument.js");
+    const { monument, pioneers } = await import("/monument.js");
     const { GLTFExporter } =
       await import("/node_modules/three/examples/jsm/exporters/GLTFExporter.js");
     const object = monument({ add() {} });
     const sprites = [];
     object.traverse((o) => {
       if (o.isSprite) sprites.push(o);
+      // glTF packs roughness into green and metalness into blue. Supply
+      // the packed bytes directly since a DataTexture isn't a DOM image.
+      const m = o.material;
+      if (m?.roughnessMap?.isDataTexture && !m.metalnessMap) {
+        const data = m.roughnessMap.image.data;
+        for (let i = 2; i < data.length; i += 4) data[i] = 255;
+        m.metalnessMap = m.roughnessMap;
+      }
     });
     sprites.forEach((o) => o.removeFromParent());
     object.updateMatrixWorld(true);
@@ -42,6 +50,11 @@ try {
       if (o.isMesh) count++;
     });
     if (count < 12) throw Error("Incomplete statue export");
+    for (const { name } of pioneers) {
+      const group = parsed.scene.getObjectByName(name.replaceAll(" ", "_"));
+      if (!group?.children.some((o) => o.isMesh && o.material.vertexColors))
+        throw Error("Missing bronze figure " + name);
+    }
     return await new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result.split(",")[1]);
@@ -51,9 +64,9 @@ try {
   await mkdir("models", { recursive: true });
   const buffer = Buffer.from(result, "base64");
   if (buffer.toString("ascii", 0, 4) !== "glTF") throw Error("Invalid GLB");
-  await writeFile("models/aman.glb", buffer);
+  await writeFile("models/pioneers.glb", buffer);
   console.log(
-    "Exported models/aman.glb and verified GLTFLoader round trip",
+    "Exported models/pioneers.glb and verified GLTFLoader round trip",
     buffer.byteLength,
   );
 } finally {

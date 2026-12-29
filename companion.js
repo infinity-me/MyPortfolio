@@ -325,7 +325,7 @@ export function companion({
           go({ label: name, p: site(i, 31.34) }, $("pilot").checked)),
     );
     for (const [kind, name] of Object.entries({
-      about: "Central statue",
+      about: "Four pioneers",
       gallery: "Gallery",
       campus: "University",
       station: "Railway station",
@@ -395,7 +395,7 @@ export function companion({
     },
     "A fun fact": () =>
       answer(
-        "The face of the monument was built from landmarks measured on Aman’s portrait.",
+        "Look closely at the four statues in the plaza. Each holds a clue to their work.",
       ),
     "Play a game": () =>
       choices("Your move.", {
@@ -603,7 +603,7 @@ export function companion({
           nearest?.kind === "door"
             ? near[nearest.i]
             : nearest?.kind === "about"
-              ? "That's my creator. Pretty impressive, right?"
+              ? "Tesla, Ramanujan, Einstein and Lovelace. Which one will you visit first?"
               : null;
         if (
           message &&

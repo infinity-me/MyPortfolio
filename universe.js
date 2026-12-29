@@ -94,7 +94,7 @@ export function atlas({
     })),
     { title: "Gallery", kind: "Hall of Achievements", p: V(0, 0, 37), i: 7 },
     { title: "UIET", kind: "University campus", p: campusPoint(39), i: 8 },
-    { title: "Plaza", kind: "Meet Aman", p: V(), i: -1 },
+    { title: "Plaza", kind: "Four pioneers", p: V(), i: -1 },
     { title: "You", kind: "Your current location", p: V(), i: -2 },
   ].map((pin) => {
     const el = document.createElement("button");

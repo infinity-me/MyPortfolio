@@ -29,6 +29,8 @@ import {
   balloon,
 } from "./landscape";
 import { monument } from "./monument";
+import { stone as paving, brass, turf } from "./surfaces";
+import { fireflies } from "./worldLight";
 import { house, roads } from "./portals";
 import { projects } from "./projects";
 import {
@@ -61,11 +63,16 @@ export function plaza() {
     stone = 0xffdfb2,
     slate = 0x273445;
   const block = (p, r, h = 4) => blocks.push({ p, r, h });
-  cyl(land, 0x417f6c, 0, -1.26, 0, 70, 2.45, 70, 128);
+  cyl(land, turf(), 0, -1.26, 0, 70, 2.45, 70, 128).castShadow = false;
   cyl(land, 0xd49465, 0, -0.134, 0, 12, 0.255, 12, 80);
-  circle(land, stone, 10.8, 1.7, 0.019);
+  const court = circle(root, paving(0xe2bca1, 6, true), 7.04, 5.55, 0.012);
+  court.castShadow = false;
+  const inlay = brass();
+  for (const radius of [4.62, 4.76, 9.41, 9.61])
+    circle(root, inlay, radius, 0.044, 0.023).castShadow = false;
+  circle(land, paving(0xffe0b5, 6, true), 10.8, 1.7, 0.019).castShadow = false;
   circle(land, slate, 9.8, 0.088);
-  circle(land, 0xeeb37b, 25, 3.43, 0.021);
+  circle(land, paving(0xf8c795, 13, true), 25, 3.43, 0.021).castShadow = false;
   circle(land, stone, 25, 0.085, 0.026);
   circle(land, stone, 65.15, 5.1);
   for (let j = 0; j < 120; j++) {
@@ -74,20 +81,13 @@ export function plaza() {
     post.rotation.y = (j * tau) / 120;
   }
   const center = monument(root);
-  const asset = import.meta.env.VITE_MONUMENT_URL;
-  if (asset)
-    import("three/addons/loaders/GLTFLoader.js")
-      .then(async ({ GLTFLoader }) => {
-        const { scene } = await new GLTFLoader().loadAsync(asset);
-        scene.traverse((o) => {
-          if (o.isMesh) o.castShadow = o.receiveShadow = true;
-        });
-        center.clear();
-        center.add(scene);
-      })
-      .catch((e) => console.warn("Using the built-in sculpture", e));
   block(V(), 4.43, 8.5);
-  targets.push({ p: V(), range: 7.2, label: "Meet Aman", kind: "about" });
+  targets.push({
+    p: V(),
+    range: 7.2,
+    label: "Meet the four pioneers",
+    kind: "about",
+  });
   for (let i = 0; i < 7; i++) {
     const a = angle(i),
       sector = group(root);
@@ -238,23 +238,13 @@ export function plaza() {
       );
   }
   bake(city, false);
-  const dust = new T.BufferGeometry(),
-    xyz = [];
-  for (let j = 0; j < 1500; j++)
-    xyz.push(r() * 94 - 47, r() * 16, r() * 94 - 47);
-  dust.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
-  const stars = new T.Points(
-    dust,
-    new T.PointsMaterial({
-      color: 0xffec8c,
-      size: 0.069,
-      transparent: true,
-      opacity: 0.84,
-    }),
-  );
-  root.add(stars);
+  const particles = fireflies(root);
   return {
     root,
+    lighting: sky.userData.lighting,
+    get dusk() {
+      return dusk;
+    },
     blocks,
     targets,
     limit: 68.25,
@@ -274,7 +264,7 @@ export function plaza() {
         dusk = T.MathUtils.clamp(dusk + dt * (golden ? 0.077 : -0.32), 0, 1);
         sky.userData.sundown(dusk);
       }
-      center.scale.setScalar(Math.max(0.001, grow));
+      center.visible = forming > 0;
       districts.forEach(({ base, animate }, i) => {
         base.position.y = -21 * (1 - grow);
         animate(t, i === opening ? elapsed : 0, altitude);
@@ -283,9 +273,7 @@ export function plaza() {
         o.userData.rest ??= o.position.y;
         o.position.y = o.userData.rest + 0.53 * Math.sin(t + i);
       });
-      stars.visible = altitude < 1.48;
-      stars.rotation.y = t * 0.023;
-      stars.position.y = Math.sin(t * 0.83);
+      particles(t, dusk, altitude);
     },
   };
 }

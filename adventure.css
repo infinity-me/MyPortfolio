@@ -468,6 +468,7 @@ body:has(dialog[open]) .bar {
   padding: 7px 10px;
   border-radius: 14px;
 }
+.portraitTools button[aria-pressed="true"],
 .portraitTools button:hover {
   background: #63433d;
 }

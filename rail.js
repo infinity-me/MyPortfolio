@@ -164,8 +164,8 @@ export function railway(hub) {
     ],
     [
       1.22,
-      "Central monument · Maurya Aman Satyendra",
-      "Aman stands at the heart of the plaza.",
+      "Central plaza · Four pioneers",
+      "Four bronze statues honor Tesla, Ramanujan, Einstein and Lovelace in the central plaza.",
     ],
     [
       1.78,

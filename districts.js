@@ -1,3 +1,4 @@
+import { stone } from "./surfaces";
 import * as T from "three";
 import {
   group,
@@ -94,7 +95,13 @@ export function avenue(path, i) {
     ).flat(),
   );
   geom.computeVertexNormals();
-  mesh(path, geom, marks[i], 0, 0, 0);
+  const uv = [];
+  for (let j = 0; j <= 34; j++) {
+    const v = ((end - 9.47) * j) / 34 / 4;
+    uv.push(0, v, 1.39, v);
+  }
+  geom.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  mesh(path, geom, stone(marks[i], 1, true), 0, 0, 0).castShadow = false;
 }
 export const lake = V(18, 0, -37);
 export const animals = [
@@ -140,26 +147,19 @@ export function scenery(root, targets, block) {
     block(V(x, 0, z), 0.27, 4);
   }
   const water = new T.MeshStandardMaterial({
-    color: 0x3297aa,
-    metalness: 0.38,
-    roughness: 0.26,
+    color: 0x21717a,
+    roughness: 0.23,
+    metalness: 0.21,
   });
-  const pond = ell(root, water, 18, -0.036, -37, 9.34, 0.157, 6.43);
-  const glints = group(root);
-  for (let i = 0; i < 43; i++) {
-    let a = i * 2.39,
-      d = r() ** 0.5;
-    box(
-      glints,
-      lit(0x96d9d8),
-      18 + 8 * d * Math.cos(a),
-      0.122,
-      -37 + 5 * d * Math.sin(a),
-      0.19 + r() * 0.63,
-      0.009,
-      0.027,
-    );
-  }
+  const pond = new T.Mesh(new T.CircleGeometry(1, 96), water);
+  pond.name = "Lagoon";
+  pond.position.set(lake.x, 0.026, lake.z);
+  pond.scale.set(9.34, 6.43, 1);
+  pond.rotation.x = -pi / 2;
+  pond.receiveShadow = true;
+  root.add(pond);
+  // Keep the layout of the seeded scenery independent of the water surface.
+  for (let i = 0; i < 86; i++) r();
   for (let j = 0; j < 24; j++) {
     const a = (j * tau) / 24;
     ell(
@@ -264,8 +264,6 @@ export function scenery(root, targets, block) {
   });
   bake(decor);
   return (t) => {
-    glints.position.x = Math.sin(t * 0.47) * 0.41;
-    pond.scale.y = 0.157 + 0.018 * Math.sin(t);
     const m = new T.Matrix4();
     for (let i = 0; i < 108; i++) {
       let a = (i * tau) / 9,

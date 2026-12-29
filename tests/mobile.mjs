@@ -54,8 +54,14 @@ try {
   await page.tap("#action");
   await page.waitForTimeout(1180);
   await snap("profile");
-  await page.tap("#panel button.close");
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(1250);
+  await snap("phonePioneers");
+  await page.getByRole("button", { name: "Lovelace" }).tap();
+  await page.waitForTimeout(1200);
+  assert.match(await page.innerText("#details h2"), /Ada Lovelace/);
+  await snap("phoneLovelace");
+  await page.tap("#panel button.close");
   await snap("phonePlaza");
   await page.tap("#mapButton");
   await page.locator("#routes button").nth(2).tap();

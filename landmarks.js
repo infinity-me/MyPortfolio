@@ -1,4 +1,5 @@
 import { V, group, cyl, box, sign, ell, lit, pi, tau, ring } from "./shapes";
+import { stone } from "./surfaces";
 import { circle, bake, pine } from "./landscape";
 export const campusAngle = pi / 7;
 export const campusPoint = (d) =>
@@ -41,7 +42,21 @@ export function landmarks(root, targets, block) {
   box(museum, litGold, 0, 2.4, 4.01, 2.69, 4.8, 0.22);
   box(museum, ink, 0, 2.39, 4.18, 2.4, 4.55, 0.23);
   sign(museum, "Λ M", 0, 2.68, 4.32, 2.16, 0.83);
-  box(staticWorld, 0xefbb85, 0, 0.012, 23.24, 4.9, 0.023, 22.2);
+  const approach = box(
+    staticWorld,
+    stone(0xefbb85, 1, true),
+    0,
+    0.005,
+    22.68,
+    4.9,
+    0.023,
+    23.32,
+  );
+  approach.castShadow = false;
+  approach.geometry = approach.geometry.clone();
+  const uv = approach.geometry.attributes.uv;
+  for (let j = 0; j < uv.count; j++)
+    uv.setXY(j, uv.getX(j) * 1.225, uv.getY(j) * 5.83);
   sign(
     staticWorld,
     "GALLERY",

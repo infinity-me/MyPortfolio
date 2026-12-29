@@ -21,7 +21,7 @@ const paint = [
   new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 }),
   new T.MeshBasicMaterial({ vertexColors: true }),
 ];
-export function bake(root, shadow = true) {
+export function bake(root, shadow = true, surface = paint[0]) {
   root.updateWorldMatrix(true, true);
   const inv = root.matrixWorld.clone().invert(),
     sets = [[], []],
@@ -46,7 +46,7 @@ export function bake(root, shadow = true) {
   objects.forEach((o) => o.removeFromParent());
   sets.forEach((s, i) => {
     if (s.length) {
-      let o = mesh(root, mergeGeometries(s), paint[i], 0, 0, 0);
+      let o = mesh(root, mergeGeometries(s), i ? paint[1] : surface, 0, 0, 0);
       o.castShadow = !i && shadow;
       o.receiveShadow = !i;
     }
@@ -64,11 +64,12 @@ export function landscape(g, sky = night, seed = 5) {
       uniforms: {
         zenith: { value: new T.Color(sky[0]) },
         sundown: { value: 0 },
+        solarDirection: { value: V(-1, 0.39, -0.35) },
         haze: { value: new T.Color(sky[1]) },
       },
       vertexShader:
         "varying vec3 v;void main(){v=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: `varying vec3 v;uniform vec3 zenith,haze;uniform float sundown;void main(){vec3 d=normalize(v);float t=smoothstep(-.08,.67,d.y);vec3 c=mix(haze,zenith,pow(t,.65));c=mix(c,mix(vec3(1.,.193,.085),vec3(.024,.009,.067),smoothstep(-.04,.44,d.y)),sundown);float sun=distance(d,normalize(vec3(-1.,.39-.34*smoothstep(.04,1.,sundown),-.35)));c+=vec3(1.,.57,.19)*(.27*exp(-sun*6.)+.45*exp(-sun*25.)+1.7*(1.-smoothstep(.081,.084,sun)));gl_FragColor=vec4(c,1.);
+      fragmentShader: `varying vec3 v;uniform vec3 zenith,haze,solarDirection;uniform float sundown;void main(){vec3 d=normalize(v);float t=smoothstep(-.08,.67,d.y);vec3 c=mix(haze,zenith,pow(t,.65));c=mix(c,mix(vec3(1.,.193,.085),vec3(.024,.009,.067),smoothstep(-.04,.44,d.y)),sundown);float sun=distance(d,normalize(solarDirection));c+=vec3(1.,.57,.19)*(.27*exp(-sun*6.)+.45*exp(-sun*25.)+1.7*(1.-smoothstep(.081,.084,sun)));gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`,
     }),
@@ -155,7 +156,14 @@ export function landscape(g, sky = night, seed = 5) {
   });
   sun.shadow.normalBias = 0.028;
   sun.shadow.bias = -0.00017;
-  g.add(new T.HemisphereLight(0xffedf9, 0xac9cc5, 1.69));
+  const fill = new T.HemisphereLight(0xffedf9, 0xac9cc5, 1.69);
+  g.add(fill);
+  horizon.userData.lighting = {
+    sun,
+    fill,
+    water,
+    skySun: dome.material.uniforms.solarDirection,
+  };
   horizon.userData.sundown = (amount) => {
     dome.material.uniforms.sundown.value = amount;
     sun.intensity = 2.1 - 1.49 * amount;
