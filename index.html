@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
@@ -20,6 +25,7 @@
     />
     <meta property="og:image" content="/portrait.jpeg" />
     <link rel="icon" href="/am.svg" />
+    <link rel="stylesheet" href="/switcher.css" />
   </head>
   <body data-mode="studio">
     <canvas id="world" aria-label="Interactive 3D portfolio"></canvas>
@@ -33,6 +39,23 @@
         </svg>
         AMANVERSE
       </button>
+      <div class="mode-switch" role="group" aria-label="Portfolio view">
+        <span aria-current="page"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M8 6h8c3 0 4 2 5 7l.6 3a2.6 2.6 0 0 1-4.5 2L15 15.5H9L6.9 18a2.6 2.6 0 0 1-4.5-2l.6-3c1-5 2-7 5-7Z M6 11h4m-2-2v4m7-1h.1m2-2h.1"
+            /></svg
+          >3D World</span
+        >
+        <a href="/professional/"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="13" rx="2" />
+            <path
+              d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M2 12a30 30 0 0 0 20 0m-10 0v3"
+            /></svg
+          >Professional</a
+        >
+      </div>
       <nav>
         <button id="sound" aria-label="Toggle sound" aria-pressed="false">
           <span id="eq"><i></i><i></i><i></i><i></i><i></i></span

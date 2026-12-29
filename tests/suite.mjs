@@ -9,7 +9,7 @@ const available = files
   .map((f) => f.slice(0, -4));
 let requested = process.argv.slice(2);
 if (requested.length === 0)
-  requested = ["progress", "trails", "runner", "beyond", "tour"];
+  requested = ["progress", "trails", "runner", "professional", "beyond", "tour"];
 if (requested[0] === "all") requested = available;
 for (const name of requested) {
   if (!available.includes(name))

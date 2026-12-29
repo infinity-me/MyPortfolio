@@ -1,0 +1,154 @@
+/* The destination is a regular link so the two pages can load independently. */
+.mode-switch {
+  --spring: cubic-bezier(0.18, 1.48, 0.36, 1);
+  --selected: #fff;
+  --selected-ink: #191813;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 2rem;
+  background: #180c072b;
+  border: 1px solid #ffffff61;
+  color: white;
+  font-size: 13px;
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  contain: layout;
+}
+.mode-switch > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 33px;
+  padding: 0 14px;
+  border-radius: inherit;
+  transition:
+    transform 0.55s var(--spring),
+    background-color 0.3s,
+    color 0.3s;
+}
+.mode-switch svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mode-switch [aria-current] {
+  background: var(--selected);
+  color: var(--selected-ink);
+}
+.mode-switch a {
+  color: white;
+  text-decoration: none;
+}
+.mode-switch a:hover {
+  color: white;
+  background-color: #ffffff24;
+  transform: scale(1.05);
+}
+.mode-switch a:active {
+  transform: scale(0.94, 0.9);
+}
+body[data-mode] .mode-switch {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  --selected: #ffab79;
+  --selected-ink: #201525;
+  background: #14132cad;
+  backdrop-filter: blur(14px);
+}
+body[data-mode]:not([data-mode="studio"]) .mode-switch,
+body.orbit .mode-switch {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .mode-switch {
+    font-size: 12px;
+    padding: 3px;
+  }
+  .mode-switch > * {
+    padding: 0 10px;
+    gap: 5px;
+    min-height: 30px;
+  }
+  body[data-mode] .mode-switch {
+    left: 43%;
+  }
+}
+@media (max-width: 940px) {
+  body[data-mode] .mode-switch {
+    top: calc(100% + 12px);
+    left: 0;
+    translate: none;
+  }
+}
+@media (max-width: 560px) {
+  .mode-switch {
+    font-size: 11px;
+  }
+  .mode-switch svg {
+    width: 15px;
+    height: 15px;
+  }
+  .mode-switch > * {
+    min-height: 28px;
+    padding: 0 9px;
+  }
+}
+@media (max-height: 500px) and (min-width: 550px) and (max-width: 940px) {
+  body[data-mode] .mode-switch {
+    position: static;
+    translate: none;
+  }
+  body[data-mode="studio"] nav {
+    gap: 12px;
+  }
+  body[data-mode] .mode-switch svg,
+  body[data-mode="studio"] #soundLabel {
+    display: none;
+  }
+  body[data-mode="studio"] #home {
+    gap: 6px;
+    letter-spacing: 1.2px;
+    font-size: 12px;
+  }
+  body[data-mode="studio"] #home svg {
+    width: 30px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: switch-out 0.5s cubic-bezier(0.62, 0, 0.22, 1) both;
+  }
+  ::view-transition-new(root) {
+    animation: switch-in 0.65s cubic-bezier(0.27, 0.86, 0.3, 1) both;
+  }
+  @keyframes switch-in {
+    from {
+      clip-path: inset(0 0 100%);
+      transform: translateY(-7%) scaleY(1.08);
+    }
+    to {
+      clip-path: inset(0);
+      transform: none;
+    }
+  }
+  @keyframes switch-out {
+    to {
+      transform: translateY(10%) scale(0.95);
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode-switch > * {
+    transition: none;
+  }
+}

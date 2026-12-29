@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#d6431b" />
+    <title>
+      Maurya Aman Satyendra — Full-stack, Android &amp; AI systems developer
+    </title>
+    <meta
+      name="description"
+      content="Selected projects, skills and experience of Maurya Aman Satyendra, a full-stack, Android and AI systems developer in Kanpur, India."
+    />
+    <meta
+      property="og:title"
+      content="Maurya Aman Satyendra — Developer portfolio"
+    />
+    <meta property="og:image" content="/work/aman.webp" />
+    <link rel="icon" href="/am.svg" />
+    <link rel="preload" as="image" href="/work/aman.webp" />
+    <script>
+      try {
+        if (localStorage.getItem("amanverse.theme") === "dark")
+          document.documentElement.dataset.theme = "dark";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="/switcher.css" />
+    <link rel="stylesheet" href="./portfolio.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="mark" viewBox="0 0 48 34">
+        <path
+          fill="currentColor"
+          d="M0 32 17 2h7L7 32zm12 0L29 2h4l15 30h-8L30.7 13 20 32zm13 0 5.4-10 5 10Z"
+        />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path
+          d="M4 20 20 4M4 4h16v16"
+          stroke-width="2.1"
+          fill="none"
+          stroke="currentColor"
+        />
+      </symbol>
+      <symbol id="star" viewBox="0 0 40 40">
+        <path
+          d="M20 0v40M0 20h40M10 2.68l20 34.64M2.68 10l34.64 20M10 37.32 30 2.68M2.68 30 37.32 10"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.6"
+        />
+      </symbol>
+      <symbol id="globe" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="10" />
+          <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+          <path d="M2 12h20M4 6.5q8 3 16 0M4 17.5q8-3 16 0" />
+        </g>
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path
+          d="M12 2v13m-6-6 6 6 6-6M3 14v6h18v-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+      </symbol>
+    </svg>
+    <a href="#work" class="skip">Skip to projects</a>
+    <main>
+      <section class="hero" id="home" aria-labelledby="name">
+        <div class="grid-lines" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <header class="mast">
+          <a href="#home" class="brand" aria-label="Aman, home"
+            ><svg aria-hidden="true"><use href="#mark" /></svg
+          ></a>
+          <nav aria-label="Main">
+            <a href="#about" data-roll>About</a>
+            <a href="#work" data-roll>Work</a>
+            <a href="#experience" data-roll>Experience</a>
+            <a href="#contact" data-roll>Contact</a>
+          </nav>
+          <div class="mode-switch" role="group" aria-label="Portfolio view">
+            <a href="/" aria-label="3D World, AMANVERSE"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M8 6h8c3 0 4 2 5 7l.6 3a2.6 2.6 0 0 1-4.5 2L15 15.5H9L6.9 18a2.6 2.6 0 0 1-4.5-2l.6-3c1-5 2-7 5-7Z M6 11h4m-2-2v4m7-1h.1m2-2h.1"
+                /></svg
+              >3D World</a
+            >
+            <span aria-current="page"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="7" width="20" height="13" rx="2" />
+                <path
+                  d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M2 12a30 30 0 0 0 20 0m-10 0v3"
+                /></svg
+              >Professional</span
+            >
+          </div>
+          <div class="actions">
+            <button class="theme" aria-label="Switch to dark theme">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  class="moon"
+                  d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"
+                />
+                <g class="sun">
+                  <circle cx="12" cy="12" r="4.5" />
+                  <path
+                    d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"
+                  />
+                </g>
+              </svg>
+            </button>
+            <button
+              class="hamburger"
+              aria-label="Open menu"
+              aria-haspopup="dialog"
+              aria-controls="menu"
+            >
+              <span></span><span></span>
+            </button>
+          </div>
+        </header>
+        <svg
+          class="watermark"
+          viewBox="0 0 1000 155"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <text
+            x="-11"
+            y="151"
+            textLength="1016"
+            lengthAdjust="spacingAndGlyphs"
+          >
+            PORTFOLIO
+          </text>
+        </svg>
+        <div class="portrait" aria-hidden="true">
+          <img fetchpriority="high" src="/work/aman.webp" alt="" />
+        </div>
+        <div class="intro">
+          <svg class="spark" aria-hidden="true"><use href="#star" /></svg>
+          <p>Full-stack, Android<br />&amp; AI systems developer</p>
+          <a href="/resume.pdf" target="_blank" rel="noopener"
+            ><span data-roll>View résumé</span
+            ><svg aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+        </div>
+        <div class="feature">
+          <button
+            class="cover"
+            data-project="2"
+            data-tilt
+            aria-label="Featured project, Safarnama"
+          >
+            <span class="crop"
+              ><img src="/work/safarnama.webp" alt="" width="618" height="618"
+            /></span>
+            <span class="caption"
+              ><svg class="spark" aria-hidden="true"><use href="#star" /></svg
+              >Safarnama<svg class="out" aria-hidden="true">
+                <use href="#arrow" /></svg
+            ></span>
+          </button>
+        </div>
+        <h1 id="name" aria-label="Maurya Aman Satyendra">
+          <span>Maurya Aman</span> <span>Satyendra</span>
+        </h1>
+        <div class="reach">
+          <div class="local">
+            <svg aria-hidden="true"><use href="#globe" /></svg> Kanpur, IN
+            <span>•</span> <time></time>
+          </div>
+          <a class="cta" href="#contact"
+            ><span data-roll>Let’s talk</span
+            ><span class="square"
+              ><svg aria-hidden="true"><use href="#arrow" /></svg></span
+          ></a>
+        </div>
+        <a class="scroll" href="#about" aria-label="Scroll to about"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 2v19m-8-8 8 8 8-8"
+              stroke="currentColor"
+              stroke-width="1.6"
+              fill="none"
+            /></svg
+        ></a>
+      </section>
+      <div class="tools" aria-label="Tools I work with">
+        <div class="track"></div>
+      </div>
+      <section class="wrap section" id="about">
+        <div class="section-heading reveal">
+          <span class="tag">About me</span>
+          <h2>Software for <em>everyday work.</em></h2>
+        </div>
+        <div class="profile">
+          <a class="keyboard reveal" href="/"
+            ><img
+              src="/work/enter.webp"
+              loading="lazy"
+              width="618"
+              height="618"
+              alt="A bright orange Enter key" /><span
+              >Explore AMANVERSE
+              <svg aria-hidden="true"><use href="#arrow" /></svg></span
+          ></a>
+          <div class="bio reveal">
+            <p>
+              Hi, I’m Aman. I build software for people who need it to work even
+              when the connection drops.
+            </p>
+            <p>
+              In a shop, that means billing customers offline. In a shared flat,
+              it means recording a grocery run now and settling up later. I
+              design the screens, write the APIs and keep the systems running.
+            </p>
+            <p>
+              I’m studying Computer Science and Engineering at UIET, Chhatrapati
+              Shahu Ji Maharaj University in Kanpur. I expect to graduate in
+              2028.
+            </p>
+            <a
+              class="line-link"
+              href="/resume.pdf"
+              download="Maurya-Aman-Satyendra-Resume.pdf"
+              ><span data-roll>Download résumé</span
+              ><svg aria-hidden="true"><use href="#download" /></svg
+            ></a>
+          </div>
+        </div>
+        <div class="skills">
+          <h3>Skills &amp; tools</h3>
+          <div>
+            <details open>
+              <summary>Web &amp; backend</summary>
+              <p>
+                TypeScript, JavaScript, React, Next.js, Three.js, Node.js,
+                Express, REST APIs and Socket.io
+              </p>
+            </details>
+            <details>
+              <summary>Android &amp; desktop</summary>
+              <p>
+                Java, Kotlin, Jetpack Compose, Room, WorkManager, React Native,
+                Expo and Electron
+              </p>
+            </details>
+            <details>
+              <summary>AI &amp; data</summary>
+              <p>
+                Python, FastAPI, Gemini, Groq, vector search, Qdrant,
+                PostgreSQL, SQLite, Redis and Supabase
+              </p>
+            </details>
+            <details>
+              <summary>Design &amp; delivery</summary>
+              <p>
+                Figma, Canva, accessible interfaces, visual identity, Git,
+                GitHub Actions, Docker and Vercel
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="work section" id="work">
+        <div class="wrap">
+          <div class="section-heading reveal">
+            <span class="tag">Projects</span>
+            <h2>Selected <em>work.</em></h2>
+          </div>
+          <div class="filters" role="group" aria-label="Filter projects">
+            <button aria-pressed="true">All</button
+            ><button aria-pressed="false">Web</button
+            ><button aria-pressed="false">Mobile</button
+            ><button aria-pressed="false">Desktop</button
+            ><button aria-pressed="false">AI</button>
+          </div>
+          <div class="project-grid"></div>
+          <p class="sr-only" id="count" role="status"></p>
+        </div>
+      </section>
+      <section class="wrap section" id="experience">
+        <div class="section-heading reveal">
+          <span class="tag">Experience</span>
+          <h2>Roles &amp; <em>leadership.</em></h2>
+        </div>
+        <div class="timeline">
+          <article class="reveal">
+            <span>Jan 2025 — Present</span>
+            <div>
+              <h3>SKP Sainik Public School</h3>
+              <b>Web Developer &amp; Technical Manager</b>
+              <p>
+                I built the school website and a 15-module management system,
+                migrated legacy records and now manage hosting and updates. This
+                work included a seven-month full-stack internship.
+              </p>
+            </div>
+          </article>
+          <article class="reveal">
+            <span>2024 — Present</span>
+            <div>
+              <h3>MS Security</h3>
+              <b>Technical Department Manager</b>
+              <p>
+                I manage technical operations in Gorakhpur and connect the
+                agency’s hardware, software and internal reporting systems.
+              </p>
+            </div>
+          </article>
+          <article class="reveal">
+            <span>Aug 2025</span>
+            <div>
+              <h3>KnowledgeBlitz</h3>
+              <b>JavaScript Intern</b>
+              <p>
+                I spent four weeks working on core JavaScript, object-oriented
+                programming and modular code.
+              </p>
+            </div>
+          </article>
+          <article class="reveal">
+            <span>2023 — 2024</span>
+            <div>
+              <h3>Robo Rumble</h3>
+              <b>Graphic Design Lead &amp; Core Team Member</b>
+              <p>
+                I led a team of designers for two national robotics
+                championships at UIET, from the visual identity to 20-foot arena
+                backdrops.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="wrap section" id="recognition">
+        <div class="section-heading reveal">
+          <span class="tag">Recognition</span>
+          <h2>Awards &amp; <em>certificates.</em></h2>
+        </div>
+        <p class="highlights">
+          Special prize at UP Uprise <span>✳</span> Third place at CSJMIF
+          Ideathon 2026
+        </p>
+        <div class="certs"></div>
+      </section>
+    </main>
+    <footer id="contact">
+      <div class="wrap">
+        <div class="foot-head">
+          <span class="tag">Contact</span
+          ><a class="line-link" href="#home"
+            ><span data-roll>Back to top</span> ↑</a
+          >
+        </div>
+        <a class="headline reveal" href="mailto:mauryaman2005@gmail.com"
+          >Let’s talk<svg aria-hidden="true"><use href="#arrow" /></svg
+        ></a>
+        <div class="foot-links">
+          <div class="address">
+            <a href="mailto:mauryaman2005@gmail.com">mauryaman2005@gmail.com</a>
+            <button
+              class="copy"
+              aria-label="Copy email address"
+              title="Copy email address"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <rect x="8" y="8" width="13" height="13" rx="2" />
+                <path d="M15 5V3H3v12h2" />
+              </svg></button
+            ><output role="status"></output>
+          </div>
+          <a href="tel:+916392708964">+91 63927 08964</a>
+          <div class="socials"></div>
+        </div>
+        <div class="legal">
+          <span>© <span class="year"></span> Maurya Aman Satyendra</span
+          ><a href="/">3D World ↗</a>
+        </div>
+      </div>
+    </footer>
+    <dialog id="menu" aria-label="Navigation">
+      <div class="wrap">
+        <div class="menu-head">
+          <svg class="logo" aria-hidden="true"><use href="#mark" /></svg
+          ><button class="close" aria-label="Close menu" autofocus></button>
+        </div>
+        <div class="menu-layout">
+          <nav aria-label="All sections">
+            <a href="#home">Home</a><a href="#about">About</a
+            ><a href="#work">Work</a><a href="#experience">Experience</a
+            ><a href="#recognition">Recognition</a
+            ><a href="#contact">Contact</a>
+          </nav>
+          <div class="menu-side">
+            <a href="/resume.pdf" target="_blank" rel="noopener">Résumé ↗</a
+            ><a href="/">3D World ↗</a>
+            <a href="mailto:mauryaman2005@gmail.com">mauryaman2005@gmail.com</a>
+            <div class="socials"></div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="viewer" aria-labelledby="viewer-title">
+      <button class="close" aria-label="Close details" autofocus></button>
+      <div class="viewer-body"></div>
+    </dialog>
+  </body>
+</html>

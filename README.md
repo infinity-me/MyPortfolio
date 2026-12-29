@@ -1,6 +1,10 @@
 # AMANVERSE
 
-A Vite and Three.js portfolio for Maurya Aman Satyendra. The project runs locally with Node 22.12+ or Node 24. Install dependencies with `npm ci` and run `npm run dev`. Use `npm run build` and `npm run preview` to check the production bundle. Serve the generated `dist` directory at the site root. It includes the supplied résumé, portrait and face geometry. WebGL 2 is required.
+A Vite portfolio for Maurya Aman Satyendra. The project runs locally with Node 22.12+ or Node 24. Install dependencies with `npm ci` and run `npm run dev`. Use `npm run build` and `npm run preview` to check the production bundle. Serve the generated `dist` directory at the site root, including its `professional` subdirectory.
+
+The homepage switch connects two independently loaded views. The 3D studio at `/` uses Three.js and WebGL 2. The professional portfolio at `/professional/` works without WebGL and remembers the visitor’s light or dark preference in `amanverse.theme`. Both pages use the same project and certificate records. The project covers in `public/work` are illustrations. The professional portrait is a studio-style image generated from Aman's photographs.
+
+## 3D World
 
 Scroll to stand and approach the hologram. Scroll back before the flick to rewind. Press Enter or choose Enter my world for automatic playback. Press Enter again, Escape or Skip intro to jump to the island. Reduced motion skips the film and moves between camera stops immediately. The first interaction starts an original Web Audio loop unless you have explicitly turned it off. The AMANVERSE mark returns to the studio.
 
@@ -37,10 +41,11 @@ Scroll to stand and approach the hologram. Scroll back before the flick to rewin
 
 After `npm run build`, run `npm test` with Chrome installed. It runs the progress, route, runner, cosmic and project tests in sequence. A temporary loopback preview serves the browser tests. To select a group, use `npm test -- games rail nature` or run `npm test -- all` to include the longer browser walkthroughs. Setting `WITH_AMI=1` starts the tour and town tests with a local companion preference. They use temporary browser profiles.
 
-The seven project summaries, links and stacks are in `projects.js`. `exhibits.js` contains résumé-based details and illustrative, local interactions. The example payments, bookings, interviews and other actions never contact the live services. The visitor’s browser stores discoveries, scores, preferences and chess history under `amanverse.explorer.v1`. The Book of Aman keeps a session bookmark. No login is needed. Use Quick portfolio → Explorer’s Collection → Reset progress to clear local progress. The six document records and their original links are in portfolio.js. The certificate viewer supports pan, pinch, wheel, zoom buttons, rotation and Fit. See PROGRESS.md for verification notes. The résumé and project URLs are links, not API dependencies.
+The seven project summaries, links and stacks are in `projects.js`. `exhibits.js` contains résumé-based details and illustrative, local interactions. The example payments, bookings, interviews and other actions never contact the live services. The visitor’s browser stores discoveries, scores, preferences and chess history under `amanverse.explorer.v1`. The Book of Aman keeps a session bookmark. No login is needed. Use Quick portfolio → Explorer’s Collection → Reset progress to clear local progress. The six document records and their original links are in `certificates.js`. The certificate viewer supports pan, pinch, wheel, zoom buttons, rotation and Fit. See PROGRESS.md for verification notes. The résumé and project URLs are links, not API dependencies.
 
 With the server running and Chrome installed, run these commands from the repository root. Set `PORTFOLIO_URL` if the server uses a different URL from http://localhost:5183. Screenshots go to `qa/`.
 
+- `node tests/professional.mjs` checks the mode switcher, theme persistence, responsive layouts, project filters, details, certificates and contact links on desktop and touch screens.
 - `node tests/story.mjs` checks contact, camera controls, scroll reversal, automatic entry and gallery inspection.
 - `node tests/react.mjs` exercises body click, drag, head tap, coffee and the project journal.
 - `node tests/film.mjs` stops scrolling just beyond contact and captures the automatic return and film at controlled timestamps.
