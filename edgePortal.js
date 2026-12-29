@@ -82,8 +82,12 @@ export function connectPortal(atStudioHome) {
           return;
         }
       }
-      e.preventDefault();
-      e.stopImmediatePropagation();
+      // The professional page uses native scrolling and CSS overscroll limits.
+      // Only the studio has a second wheel handler (the cinematic camera).
+      if (studio) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
       if (leaving || delta <= 0) return;
       clearTimeout(timer);
       show(
@@ -95,7 +99,7 @@ export function connectPortal(atStudioHome) {
       if (pull === 1) pop();
       else timer = setTimeout(cancel, 950);
     },
-    { capture: true, passive: false },
+    { capture: true, passive: !studio },
   );
 
   addEventListener(
@@ -116,10 +120,10 @@ export function connectPortal(atStudioHome) {
       const dy = (finger.clientY - e.touches[0].clientY) * direction;
       if (Math.hypot(dx, dy) < 6 && !pull) return;
       if (dy <= 0 || Math.abs(dx) > dy) return cancel();
-      if (e.cancelable) e.preventDefault();
+      if (studio && e.cancelable) e.preventDefault();
       show(dy / 94);
     },
-    { passive: false },
+    { passive: !studio },
   );
   addEventListener("touchend", () => {
     if (finger && pull === 1) pop();

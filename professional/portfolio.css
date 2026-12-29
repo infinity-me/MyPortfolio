@@ -826,16 +826,37 @@ h2 em {
 .work {
   position: relative;
   isolation: isolate;
-  background: #fff4ec;
-}
-[data-theme="dark"] .work {
-  background: #100e20;
 }
 .work-sky {
   position: absolute;
-  inset: 0;
+  inset: clamp(-72px, -4vw, -32px) 0;
   z-index: -1;
   pointer-events: none;
+  overflow: clip;
+}
+/* The fades travel with the section, leaving the cards and text untouched. */
+.work-sky::before,
+.work-sky::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  height: min(44%, clamp(180px, 23vw, 400px));
+  background: linear-gradient(
+    var(--paper) 1%,
+    color-mix(in srgb, var(--paper) 94%, transparent) 16%,
+    color-mix(in srgb, var(--paper) 70%, transparent) 36%,
+    color-mix(in srgb, var(--paper) 30%, transparent) 64%,
+    color-mix(in srgb, var(--paper) 6%, transparent) 84%,
+    transparent
+  );
+}
+.work-sky::before {
+  top: 0;
+}
+.work-sky::after {
+  bottom: 0;
+  transform: rotate(180deg);
 }
 .work-sky canvas {
   position: sticky;
@@ -955,7 +976,7 @@ h2 em {
 }
 [data-tilt].tracking {
   transition:
-    transform 0.27s var(--ease),
+    transform 0.12s var(--ease),
     box-shadow 0.6s var(--ease);
   box-shadow: 0 21px 52px -20px #1e0b053d;
 }
